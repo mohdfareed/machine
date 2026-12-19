@@ -13,7 +13,7 @@ $env:FZF_ALT_C_COMMAND = 'fd --type directory --color=never'
 $env:FZF_CTRL_T_COMMAND = 'fd --color=never'
 
 # Configure file and directory previews.
-$env:FZF_DEFAULT_OPTS += ' --ansi --preview-window=right:50%'
+$env:FZF_DEFAULT_OPTS += '--height=40% --layout=reverse --ansi --preview-window=right:50%'
 $env:FZF_ALT_C_OPTS = '--preview "ls --color=always -TL=2 -- {}"'
 $env:FZF_CTRL_T_OPTS = @(
     '--with-shell "pwsh -NonInteractive -Command"'
@@ -27,9 +27,9 @@ $env:FZF_CTRL_T_OPTS = @(
 # MARK: Completions
 # ═════════════════════════════════════════════════════════════════════════════
 
-# Enable command history (50ms).
+# Enable history and completion.
 Import-Module PSReadLine
-Set-PSReadLineOption -PredictionSource History
+Set-PSReadLineOption -PredictionSource History -PredictionViewStyle InlineView
 Set-PSReadLineKeyHandler -Key Alt+k -Function ShowKeyBindings
 
 # Enable fuzzy search (150ms).

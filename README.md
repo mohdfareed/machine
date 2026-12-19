@@ -96,12 +96,17 @@ Packages are handled based on the OS:
 - WinGet + Scoop on Windows,
 - and Homebrew on WSL2.
 
-#### Environment
+#### Shell
 
-Declare public environment variables in the manifest's `env` mapping, using
-strings or `Path` values. Redeploy after changing these variables, then open a new terminal.
-Put machine-specific PowerShell configuration in `config/machines/<id>/profile.ps1`;
-the shared profile loads it automatically.
+Declare public environment variables in the manifest's `env` property.
+Redeploy after changing these variables, then open a new terminal.
+
+The shared PowerShell profile automatically loads machine-specific settings
+from `config/machines/<id>/profile.ps1` when present.
+
+Tab opens an inline completion menu; type to fuzzy-filter matches.
+Ctrl+R searches history, Ctrl+T picks files, Alt+C changes directories,
+and Alt+A searches history arguments in a fuzzy finder.
 
 ### Modules
 

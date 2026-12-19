@@ -20,7 +20,8 @@ if (-not $IsWindows) {
         -Value 'fpath=("${HOMEBREW_PREFIX:?}/share/zsh/site-functions" $fpath)'
 }
 
-# Install interactive modules for the current PowerShell 7 user.
+# Install interactive modules for the current user.
 Install-Module -Name PSFzf -Scope CurrentUser -Repository PSGallery -Force
 Install-Module -Name PSCompletions -Scope CurrentUser -Repository PSGallery -Force
 psc config menu filter_mode subsequence
+psc config menu show_mode inline-follow
