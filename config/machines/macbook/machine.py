@@ -43,9 +43,10 @@ manifest = Machine(
         Package(brew="tesseract", winget="tesseract-ocr.tesseract"),  # ocr
         # Productivity
         Package(cask="craft"),
-        Package(name="keynote", mas=409183694),
-        Package(name="numbers", mas=409203825),
-        Package(name="pages", mas=409201541),
+        Package(cask="chatgpt"),
+        Package(name="keynote", mas=361285480),
+        Package(name="numbers", mas=361304891),
+        Package(name="pages", mas=361309726),
         # Design
         Package(cask="figma"),
         Package(cask="sf-symbols"),

@@ -48,6 +48,7 @@ manifest = Machine(
         Package(brew="7zip", winget="7zip.7zip"),  # archiving
         Package(name="icloud", winget="9PKTQ5699M62"),
         # Utilities
+        Package(name="chatgpt", winget="9PLM9XGG6VKS"),
         Package(name="raycast", winget="9PFXXSHC64H3"),
         Package(name="craft", winget="LukiLabs.Craft"),
         # FIXME: Spotify installer fails with winget error: -1978335212

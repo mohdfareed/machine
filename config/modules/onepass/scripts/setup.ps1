@@ -1,4 +1,5 @@
 #!/usr/bin/env pwsh
 $ErrorActionPreference = 'Stop'
 
-op signin
+op signin | Out-Null
+exit $LASTEXITCODE

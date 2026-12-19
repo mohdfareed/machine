@@ -15,10 +15,11 @@ $env:PIP_REQUIRE_VIRTUALENV = $true
 $env:GOPATH = Join-Path $HOME '.go'
 
 # Define binary paths.
-$env:PATH += "$([IO.Path]::PathSeparator)/usr/local/bin/"
-$env:PATH += "$([IO.Path]::PathSeparator)$HOME/.local/bin"
-$env:PATH += "$([IO.Path]::PathSeparator)$HOME/.docker/bin"
-$env:PATH += [IO.Path]::PathSeparator + (Join-Path $env:GOPATH 'bin')
+$env:PATH += "$([IO.Path]::PathSeparator)/usr/local/bin/"         # system
+$env:PATH += "$([IO.Path]::PathSeparator)$HOME/.local/bin"        # user
+$env:PATH += "$([IO.Path]::PathSeparator)$HOME/.docker/bin"       # docker
+$env:PATH += "$([IO.Path]::PathSeparator)$env:GOPATH/bin"         # go
+$env:PATH += "$([IO.Path]::PathSeparator)/usr/local/share/dotnet" # dotnet sdk
 
 # ═════════════════════════════════════════════════════════════════════════════
 # MARK: Configuration

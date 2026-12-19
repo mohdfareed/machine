@@ -35,7 +35,7 @@ module = Module(
         Package(name="git", brew="git", winget="Git.Git"),
         Package(name="git-lfs", brew="git-lfs", winget="GitHub.GitLFS"),
         # shell
-        Package(brew="powershell", cask="powershell@preview", scoop="pwsh"),
+        Package(brew="powershell", scoop="pwsh"),
         Package(brew="carapace", scoop="extras/carapace-bin"),  # command completions
         Package(brew="starship", winget="Starship.Starship"),  # prompt theme
         # files
