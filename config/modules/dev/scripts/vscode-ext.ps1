@@ -3,7 +3,10 @@ $ErrorActionPreference = 'Stop'
 
 # Install missing extensions.
 $extensions = Get-Content -Raw "$PSScriptRoot/../vscode/extensions.json" | ConvertFrom-Json
-foreach ($extension in $extensions) {
-    code --install-extension $extension
-    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+$arguments = foreach ($extension in $extensions) {
+    '--install-extension', $extension
 }
+
+# Execute command.
+code @arguments --force
+exit $LASTEXITCODE
