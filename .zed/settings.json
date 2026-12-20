@@ -16,7 +16,7 @@
   ],
   // file associations
   "file_types": {
-    "JSONC": ["**/zed/settings.json", "**/vscode/settings.json", ".code-snippets"],
+    "JSONC": ["**/zed/settings.json", "**/vscode/settings.json", "**/vscode/extensions.json", ".code-snippets"],
     "ini": ["**/ssh/client/config*", ".config", ".ghostty"],
     "Git Config": [".gitconfig*", "**/git/config*"],
     "Env": [".env*"],

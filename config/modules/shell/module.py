@@ -34,6 +34,7 @@ module = Module(
     packages=[
         # git
         Package(name="git", brew="git", winget="Git.Git"),
+        Package(name="gh", brew="gh", winget="GitHub.cli"),
         Package(name="git-lfs", brew="git-lfs", winget="GitHub.GitLFS"),
         # shell
         Package(brew="powershell", scoop="pwsh"),

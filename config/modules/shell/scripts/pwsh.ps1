@@ -25,3 +25,10 @@ Install-Module -Name PSFzf -Scope CurrentUser -Repository PSGallery -Force
 Install-Module -Name PSCompletions -Scope CurrentUser -Repository PSGallery -Force
 psc config menu filter_mode subsequence
 psc config menu show_mode inline-follow
+
+# Sign in to GitHub.
+gh auth status --active --hostname github.com *> $null
+if ($LASTEXITCODE -ne 0) {
+    gh auth login --web --git-protocol https --scopes workflow
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}

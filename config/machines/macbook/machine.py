@@ -25,7 +25,6 @@ manifest = Machine(
     files=[],
     packages=[
         # Development
-        Package(brew="gh"),
         Package(name="xcode", mas=497799835),
         Package(cask="docker-desktop"),
         Package(brew="gnu-time"),  # benchmarking/profiling
