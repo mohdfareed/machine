@@ -22,7 +22,7 @@ def setup_managers(managers: list[PkgManager], *, env: dict[str, str], dry_run: 
         # Run the missing manager's installer directly.
         match manager:
             case PkgManager.MAS:
-                run(["brew", "install", "mas"], env=env, dry_run=dry_run, check=True)
+                run(["brew", "install", "--no-ask", "mas"], env=env, dry_run=dry_run, check=True)
             case PkgManager.SCOOP:
                 run(
                     "$installer = Invoke-RestMethod -Uri https://get.scoop.sh\n"
@@ -45,9 +45,9 @@ def install_package(package: Package, *, env: dict[str, str], dry_run: bool) -> 
     value = str(package.sources[source])
     match source:
         case "brew":
-            command = ["brew", "install", value]
+            command = ["brew", "install", "--no-ask", value]
         case "cask":
-            command = ["brew", "install", "--cask", value]
+            command = ["brew", "install", "--no-ask", "--cask", value]
         case "winget":
             command = [
                 "winget",

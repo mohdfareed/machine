@@ -2,6 +2,7 @@
 
 import inspect
 from collections.abc import Callable
+from contextlib import chdir
 from typing import Any
 
 import typer
@@ -22,7 +23,9 @@ def main(prog_name: str | None = None) -> None:
     """Run one CLI invocation and present failures once."""
     options = cli.Options()
     try:
-        _create_app()(prog_name=prog_name or cli.COMMAND, obj=options)
+        # Give scripts and package managers the same working directory on every invocation.
+        with chdir(env.ROOT):
+            _create_app()(prog_name=prog_name or cli.COMMAND, obj=options)
 
     # Handle user interrupts.
     except KeyboardInterrupt:

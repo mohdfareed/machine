@@ -58,6 +58,13 @@ fi
 
 # Install `mc` with uv, forcing an update if already installed.
 "$uv" tool install "$MC_HOME" --editable --force
+
+# Deploy the machine if requested.
 if [ "$deploy" = true ]; then
+  # Restore terminal input when the script is piped.
+  if [ ! -t 0 ] && [ -t 1 ]; then
+    exec </dev/tty
+  fi
+
   "$uv" run --project "$MC_HOME" mc deploy
 fi

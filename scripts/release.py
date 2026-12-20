@@ -17,26 +17,30 @@ class Bump(StrEnum):
 
 
 def main(bump: Bump, *, skip_check: bool = False):
+    # Validate environment and working directory.
     os.chdir(output("git", "rev-parse", "--show-toplevel"))
     if output("git", "branch", "--show-current") != "main":
         sys.exit("Switch to main before releasing.")
     if output("git", "status", "--porcelain"):
         sys.exit("Commit or stash all changes before releasing.")
 
-    # Check the release tag before changing the version.
+    # Validate the release tag.
     version = output("uv", "version", "--bump", bump.value, "--dry-run", "--short")
     tag = f"v{version}"
     if output("git", "tag", "--list", tag):
         sys.exit(f"Tag {tag} already exists.")
 
-    # Bump without upgrading dependencies or fixing files.
+    # Bump the app version.
     print(f"\n==> Preparing release {tag}...", flush=True)
     run("uv", "version", "--bump", bump.value, "--no-sync")
+
+    # Update dependencies and run release checks.
     if not skip_check:
         run("uv", "sync", "--dev", "--locked")
-        run(sys.executable, str(Path(__file__).resolve().with_name("check.py")))
+        checks = Path(__file__).resolve().with_name("check.py")
+        run(sys.executable, str(checks))
 
-    # Commit only the release version and create its annotated tag.
+    # Commit the release version and create its annotated tag.
     run("git", "add", "--", "pyproject.toml", "uv.lock")
     run("git", "commit", "-m", f"chore: release {tag}")
     run("git", "tag", "-a", tag, "-m", f"Release {tag}")

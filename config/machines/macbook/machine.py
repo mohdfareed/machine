@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from app.config.models import Machine, Package
-from config.modules import dev, onepass, shell, system, terminal
+from config.modules import dev, onepass, shell, system, tailscale, terminal
 
 _dev = Path.home() / "Developer"
 
@@ -19,13 +19,13 @@ manifest = Machine(
         system,
         shell,
         onepass,
+        tailscale,
         terminal,
         dev,
     ],
     files=[],
     packages=[
         # Development
-        Package(brew="gh"),
         Package(name="xcode", mas=497799835),
         Package(cask="docker-desktop"),
         Package(brew="gnu-time"),  # benchmarking/profiling
@@ -43,15 +43,15 @@ manifest = Machine(
         Package(brew="tesseract", winget="tesseract-ocr.tesseract"),  # ocr
         # Productivity
         Package(cask="craft"),
-        Package(name="keynote", mas=409183694),
-        Package(name="numbers", mas=409203825),
-        Package(name="pages", mas=409201541),
+        Package(cask="chatgpt"),
+        Package(name="keynote", mas=361285480),
+        Package(name="numbers", mas=361304891),
+        Package(name="pages", mas=361309726),
         # Design
         Package(cask="figma"),
         Package(cask="sf-symbols"),
         Package(cask="font-computer-modern"),
         # System
-        Package(cask="tailscale"),  # vpn
         Package(cask="windows-app"),  # win remote desktop
         Package(name="unfold", mas=6760872758),  # quickLook plugin
         Package(cask="swish"),  # trackpad gestures
@@ -60,6 +60,7 @@ manifest = Machine(
         Package(name="noir", mas=1592917505),  # web dark mode
         Package(cask="adguard"),  # ad blocker
         # Media
+        Package(cask="spotify"),  # music player
         Package(cask="iina"),  # local media player
         Package(name="infuse", mas=1136220934),  # media player
     ],

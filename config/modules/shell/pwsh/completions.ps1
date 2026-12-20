@@ -13,7 +13,7 @@ $env:FZF_ALT_C_COMMAND = 'fd --type directory --color=never'
 $env:FZF_CTRL_T_COMMAND = 'fd --color=never'
 
 # Configure file and directory previews.
-$env:FZF_DEFAULT_OPTS += ' --ansi --preview-window=right:50%'
+$env:FZF_DEFAULT_OPTS = '--ansi --layout=reverse --height=40% --preview-window=right:50%'
 $env:FZF_ALT_C_OPTS = '--preview "ls --color=always -TL=2 -- {}"'
 $env:FZF_CTRL_T_OPTS = @(
     '--with-shell "pwsh -NonInteractive -Command"'
@@ -27,10 +27,15 @@ $env:FZF_CTRL_T_OPTS = @(
 # MARK: Completions
 # ═════════════════════════════════════════════════════════════════════════════
 
-# Enable command history (50ms).
+# Enable history and completion.
 Import-Module PSReadLine
-Set-PSReadLineOption -PredictionSource History
+Set-PSReadLineOption -PredictionSource History -PredictionViewStyle InlineView
 Set-PSReadLineKeyHandler -Key Alt+k -Function ShowKeyBindings
+
+# macOS converts Zed's startup carriage returns to LF (Ctrl+Enter) before raw mode.
+if ($IsMacOS -and $env:ZED_TERM -eq 'true') {
+    Set-PSReadLineKeyHandler -Chord Ctrl+Enter -Function AcceptLine
+}
 
 # Enable fuzzy search (150ms).
 Import-Module PSFzf
@@ -65,87 +70,11 @@ if (-not (Test-Path Function:OriginalTabExpansion2)) {
     $binding = $proxy::GetCmdletBindingAttribute($metadata)
     $parameters = $proxy::GetParamBlock($metadata)
 
-    $body = @'
-    $result = & $original @PSBoundParameters
-    $parameterCommand = $null
-
-    # Find the command that owns the parameter being completed.
-    try {
-        if ($result.CompletionMatches.ResultType -contains 'ParameterName') {
-            $syntax = if ($PSBoundParameters.ContainsKey('ast')) { $ast } else {
-                [System.Management.Automation.Language.Parser]::ParseInput(
-                    $inputScript, [ref]$null, [ref]$null
-                )
-            }
-
-            $start = $result.ReplacementIndex
-            $end = $start + $result.ReplacementLength
-            $node = $syntax.FindAll({
-                param($n)
-                $n -is [System.Management.Automation.Language.CommandAst] -and
-                    $n.Extent.StartOffset -le $start -and
-                    $n.Extent.EndOffset -ge $end
-            }, $true) |
-                Sort-Object { $_.Extent.EndOffset - $_.Extent.StartOffset } |
-                Select-Object -First 1
-
-            if ($node -and ($name = $node.GetCommandName())) {
-                $parameterCommand = Get-Command $name -ErrorAction Stop
-                if ($parameterCommand.CommandType -eq 'Alias') {
-                    $parameterCommand = $parameterCommand.ResolvedCommand
-                }
-            }
-        }
-    } catch { }
-
-    for ($i = 0; $i -lt $result.CompletionMatches.Count; $i++) {
-        $item = $result.CompletionMatches[$i]
-        try {
-            if ($item.ResultType -eq 'Command') {
-                $command = Get-Command $item.ListItemText -ErrorAction Stop
-                if ($command.CommandType -eq 'Alias') {
-                    $command = $command.ResolvedCommand
-                }
-                if ($command.CommandType -notin 'Cmdlet', 'Function', 'Filter') {
-                    continue
-                }
-            } elseif ($item.ResultType -eq 'ParameterName') {
-                $command = $parameterCommand
-                if (-not $command) { continue }
-            } else {
-                continue
-            }
-
-            $name = $command.Name
-            if ($command.ModuleName) {
-                $name = "$($command.ModuleName)\$name"
-            }
-
-            if ($item.ResultType -eq 'ParameterName') {
-                $parameter = $item.CompletionText.TrimStart('-').TrimEnd(':')
-                $metadata = $command.Parameters.Values | Where-Object {
-                    $_.Name -eq $parameter -or $_.Aliases -contains $parameter
-                } | Select-Object -First 1
-
-                if (-not $metadata) { continue }
-                $help = Get-Help $name -Parameter $metadata.Name -ErrorAction Stop
-            } else {
-                $help = Get-Help $name -ErrorAction Stop
-            }
-
-            $tip = ($help | Out-String -Width 80).TrimEnd()
-            $result.CompletionMatches[$i] =
-                [System.Management.Automation.CompletionResult]::new(
-                    $item.CompletionText, $item.ListItemText,
-                    $item.ResultType, $tip
-                )
-        } catch {
-            # Keep the original completion when help is unavailable.
-        }
+    $completionHelp = (Get-Command "$PSScriptRoot/completion-help.ps1").ScriptBlock
+    $body = {
+        $result = & $original @PSBoundParameters
+        & $completionHelp $result $inputScript $ast
     }
-
-    $result
-'@
 
     $wrapper = [scriptblock]::Create(
         "$binding`nparam($parameters)`n$body"

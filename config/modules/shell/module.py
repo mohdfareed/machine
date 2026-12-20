@@ -11,6 +11,7 @@ module = Module(
         FileMapping(source="pwsh/profile.ps1", target=_pwsh_base / "profile.ps1"),
         FileMapping(source="pwsh/aliases.ps1", target=_pwsh_base / "aliases.ps1"),
         FileMapping(source="pwsh/completions.ps1", target=_pwsh_base / "completions.ps1"),
+        FileMapping(source="pwsh/completion-help.ps1", target=_pwsh_base / "completion-help.ps1"),
         # prompt
         FileMapping(source="starship.toml", target="~/.config/starship.toml"),
         # ssh client
@@ -33,15 +34,17 @@ module = Module(
     packages=[
         # git
         Package(name="git", brew="git", winget="Git.Git"),
+        Package(name="gh", brew="gh", winget="GitHub.cli"),
         Package(name="git-lfs", brew="git-lfs", winget="GitHub.GitLFS"),
         # shell
-        Package(brew="powershell", cask="powershell@preview", scoop="pwsh"),
+        Package(brew="powershell", scoop="pwsh"),
         Package(brew="carapace", scoop="extras/carapace-bin"),  # command completions
         Package(brew="starship", winget="Starship.Starship"),  # prompt theme
         # files
         Package(brew="micro", winget="zyedidia.micro"),  # text editor
         Package(brew="eza", winget="eza-community.eza"),  # ls replacement
-        Package(brew="bat-extras", winget="sharkdp.bat"),  # cat replacement
+        Package(brew="bat", winget="sharkdp.bat"),  # cat replacement
+        Package(brew="bat-extras"),
         # search
         Package(brew="fd", winget="sharkdp.fd"),  # title search
         Package(brew="ripgrep", winget="BurntSushi.ripgrep.MSVC"),  # content search

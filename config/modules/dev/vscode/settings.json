@@ -228,6 +228,7 @@
   "powershell.promptToUpdatePowerShell": false,
   // MARK: shellcheck
   // ══════════════════════════════════════════════════════════════════════════
-  "shellcheck.customArgs": ["--severity=warning"],
+  // TODO: Check if chat participant still produces warning.
+  "remote.SSH.experimental.chat": false,
   // TODO: Review new customizations above. ═══════════════════════════════════
 }
