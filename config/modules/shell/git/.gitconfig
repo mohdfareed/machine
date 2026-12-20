@@ -67,3 +67,9 @@
     path = ~/.config/git/config.1pass
 [include]
     path = ~/.config/git/config.mc
+[credential "https://github.com"]
+	helper =
+	helper = !/opt/homebrew/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = !/opt/homebrew/bin/gh auth git-credential

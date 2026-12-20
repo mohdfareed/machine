@@ -11,6 +11,7 @@ module = Module(
         FileMapping(source="pwsh/profile.ps1", target=_pwsh_base / "profile.ps1"),
         FileMapping(source="pwsh/aliases.ps1", target=_pwsh_base / "aliases.ps1"),
         FileMapping(source="pwsh/completions.ps1", target=_pwsh_base / "completions.ps1"),
+        FileMapping(source="pwsh/completion-help.ps1", target=_pwsh_base / "completion-help.ps1"),
         # prompt
         FileMapping(source="starship.toml", target="~/.config/starship.toml"),
         # ssh client

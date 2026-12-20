@@ -61,6 +61,7 @@ manifest = Machine(
         Package(name="noir", mas=1592917505),  # web dark mode
         Package(cask="adguard"),  # ad blocker
         # Media
+        Package(cask="spotify"),  # music player
         Package(cask="iina"),  # local media player
         Package(name="infuse", mas=1136220934),  # media player
     ],

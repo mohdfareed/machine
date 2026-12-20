@@ -84,11 +84,41 @@
     },
   },
   // ══════════════════════════════════════════════════════════════════════════
-  // MARK: Intellisense
+  // MARK: Extensions
   // ══════════════════════════════════════════════════════════════════════════
   "auto_install_extensions": {
+    // Appearance
+    "material-icon-theme": true,
+    "one-dark-pro": true,
+
+    // Editor
+    "comment": true,
     "typos": true,
+
+    // Programming languages
+    "csharp": true,
+    "gdscript": true,
+    "lua": true,
+    "powershell": true,
+    "swift": true,
+
+    // File formats
+    "html": true,
+    "ini": true,
+    "log": true,
+    "mermaid": true,
+    "toml": true,
+    "xml": true,
+
+    // Development tools
+    "docker-compose": true,
+    "dockerfile": true,
+    "git-firefly": true,
+    "python-requirements": true,
   },
+  // ══════════════════════════════════════════════════════════════════════════
+  // MARK: Intellisense
+  // ══════════════════════════════════════════════════════════════════════════
   "semantic_tokens": "combined",
   "document_symbols": "on",
   "document_folding_ranges": "on",
@@ -116,6 +146,9 @@
   // MARK: Languages
   // ══════════════════════════════════════════════════════════════════════════
   "languages": {
+    "PowerShell": {
+      "language_servers": ["...", "typos"], // Typos not enabled by default
+    },
     "Python": {
       "code_actions_on_format": {
         "source.organizeImports.ruff": true,
@@ -190,6 +223,8 @@
   // ══════════════════════════════════════════════════════════════════════════
   "show_edit_predictions": true,
   "edit_predictions": {
+    "mode": "subtle",
+    "disabled_globs": [],
     "provider": "copilot",
   },
   "agent_servers": {
@@ -207,6 +242,11 @@
     },
   },
   "agent": {
+    "commit_message_model": {
+      "provider": "copilot_chat",
+      "model": "gpt-4.1",
+      "enable_thinking": true,
+    },
     "dock": "right",
     "show_turn_stats": true,
     "play_sound_when_agent_done": "when_hidden",
