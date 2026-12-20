@@ -56,7 +56,7 @@ mc deploy -n     # Preview setup
 mc deploy        # Apply the selected machine's configuration
 mc deploy shell  # Apply only the shell module and its prerequisites
 mc upgrade       # Upgrade packages and run maintenance scripts
-mc sync          # Integrate main and refresh the CLI
+mc sync          # Sync main, submodules and the CLI
 ```
 
 Use `-n` or `--dry-run` after `deploy`, `upgrade` or `sync` to preview.

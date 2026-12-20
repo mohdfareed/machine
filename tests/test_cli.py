@@ -78,6 +78,22 @@ def sync_submodule(sync_repos, tmp_path, monkeypatch):
     return canonical, checkout, source
 
 
+def test_cli_uses_installed_root_and_restores_caller(tmp_path, monkeypatch):
+    checkout = tmp_path / "machine"
+    checkout.mkdir()
+    monkeypatch.setattr(env, "ROOT", checkout)
+    monkeypatch.chdir(tmp_path)
+    invoked = []
+
+    def command(**kwargs):
+        invoked.append(Path.cwd())
+
+    monkeypatch.setattr(entry, "_create_app", lambda: command)
+    entry.main()
+    assert invoked == [checkout]
+    assert Path.cwd() == tmp_path
+
+
 def test_sync_initializes_empty_submodule(sync_submodule):
     canonical, checkout, _ = sync_submodule
     sync.sync()
@@ -86,14 +102,7 @@ def test_sync_initializes_empty_submodule(sync_submodule):
     )
 
 
-def test_sync_preserves_initialized_submodule(sync_submodule, monkeypatch):
-    canonical, checkout, source = sync_submodule
-    sync.sync()
-    nested = checkout / "nested"
-    (nested / "data.txt").write_text("local commit\n")
-    git(nested, "commit", "-am", "Local work")
-    local_head = git(nested, "rev-parse", "HEAD")
-    (nested / "data.txt").write_text("uncommitted work\n")
+def advance_pointer(canonical, source):
     (source / "data.txt").write_text("upstream\n")
     git(source, "commit", "-am", "Upstream work")
     git(canonical / "nested", "-c", "protocol.file.allow=always", "fetch", "origin")
@@ -101,39 +110,78 @@ def test_sync_preserves_initialized_submodule(sync_submodule, monkeypatch):
     git(canonical, "add", "nested")
     git(canonical, "commit", "-m", "Advance submodule")
 
-    warnings = []
-    refreshed = []
-    original_run = sync.run
-    monkeypatch.setattr(sync.reporting, "warning", warnings.append)
+    return git(source, "rev-parse", "HEAD")
 
-    def run(cmd, **kwargs):
-        if cmd[0] == "uv":
-            refreshed.append(cmd)
-        return original_run(cmd, **kwargs)
 
-    monkeypatch.setattr(sync, "run", run)
+@pytest.mark.parametrize("attached", [True, False])
+def test_sync_fast_forwards_to_recorded_commit(sync_submodule, attached, monkeypatch):
+    canonical, checkout, source = sync_submodule
+    monkeypatch.chdir(source)
     sync.sync()
-    assert warnings
-    assert refreshed
-    assert git(nested, "rev-parse", "HEAD") == local_head
-    assert (nested / "data.txt").read_text() == "uncommitted work\n"
+    nested = checkout / "nested"
+    if attached:
+        git(nested, "switch", "main")
+    (nested / "extra.txt").write_text("local\n")
+    target = advance_pointer(canonical, source)
+    # A later push to the submodule must not change which revision gets deployed.
+    git(source, "commit", "--allow-empty", "-m", "Not yet selected")
+    sync.sync()
+    assert git(nested, "rev-parse", "HEAD") == target
+    assert git(nested, "branch", "--show-current") == ("main" if attached else "")
+    assert (nested / "extra.txt").read_text() == "local\n"
 
 
-def test_sync_skips_staged_submodule_pointer(sync_submodule, monkeypatch):
+@pytest.mark.parametrize("state", ["modified", "staged", "diverged"])
+def test_sync_stops_on_submodule_conflict(sync_submodule, state):
+    canonical, checkout, source = sync_submodule
+    sync.sync()
+    nested = checkout / "nested"
+    if state == "diverged":
+        git(nested, "commit", "--allow-empty", "-m", "Local work")
+    else:
+        (nested / "data.txt").write_text("local work\n")
+        if state == "staged":
+            git(nested, "add", "data.txt")
+    before = git(nested, "rev-parse", "HEAD")
+    status = git(nested, "status", "--porcelain")
+    advance_pointer(canonical, source)
+
+    with pytest.raises(RuntimeError):
+        sync.sync()
+    assert git(nested, "rev-parse", "HEAD") == before
+    assert git(nested, "status", "--porcelain") == status
+    if state != "diverged":
+        assert (nested / "data.txt").read_text() == "local work\n"
+
+
+def test_sync_preview_does_not_fetch_submodule(sync_submodule):
+    canonical, checkout, source = sync_submodule
+    sync.sync()
+    nested = checkout / "nested"
+    before = git(nested, "rev-parse", "HEAD")
+    advance_pointer(canonical, source)
+    git(checkout, "-c", "fetch.recurseSubmodules=false", "fetch", str(canonical), "main")
+    git(checkout, "merge", "--ff-only", "FETCH_HEAD")
+    fetch_head = Path(git(nested, "rev-parse", "--absolute-git-dir")) / "FETCH_HEAD"
+    fetch_head.unlink(missing_ok=True)
+    sync.sync(dry_run=True)
+    assert not fetch_head.exists()
+    assert git(nested, "rev-parse", "HEAD") == before
+
+
+@pytest.mark.parametrize("staged", [True, False])
+def test_sync_preserves_ahead_submodule(sync_submodule, staged):
     _, checkout, _ = sync_submodule
     sync.sync()
     nested = checkout / "nested"
-    (nested / "data.txt").write_text("local commit\n")
-    git(nested, "commit", "-am", "Local work")
+    git(nested, "commit", "--allow-empty", "-m", "Local work")
+    if staged:
+        git(checkout, "add", "nested")
     local_head = git(nested, "rev-parse", "HEAD")
-    git(checkout, "add", "nested")
-    warnings = []
-    monkeypatch.setattr(sync.reporting, "warning", warnings.append)
-
+    pointer = git(checkout, "rev-parse", ":nested")
     sync.sync()
-    assert warnings
     assert git(nested, "rev-parse", "HEAD") == local_head
-    assert git(checkout, "rev-parse", ":nested") == local_head
+    assert git(checkout, "rev-parse", ":nested") == pointer
 
 
 def test_sync_refuses_occupied_uninitialized_submodule(sync_submodule):
@@ -141,7 +189,7 @@ def test_sync_refuses_occupied_uninitialized_submodule(sync_submodule):
     nested = checkout / "nested"
     nested.mkdir()
     (nested / "local.txt").write_text("keep\n")
-    with pytest.raises(RuntimeError, match="not empty"):
+    with pytest.raises(RuntimeError):
         sync.sync()
     assert (nested / "local.txt").read_text() == "keep\n"
 

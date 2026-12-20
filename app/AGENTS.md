@@ -34,8 +34,8 @@
 - Sync canonical `mohdfareed/machine` main with Git fast-forward-only merge and
   autostash. Allow ahead commits and detached HEAD. Restore tracked edits before
   refreshing the CLI. Stop on Git or restoration failure and preserve conflicting
-  stashes. Initialize empty submodules only. Warn and skip staged pointers and
-  diverging checkouts. Keep this generic across submodules.
+  stashes. Use Git's fast-forward-only submodule update with `--init --merge`.
+  Stop on divergence or conflicting local changes.
 
 ## Runtime and execution
 
