@@ -31,10 +31,10 @@ optional profile.
 
 ## Shortcuts
 
-| Keys | Action |
-| --- | --- |
-| Tab | Open the inline completion menu, then type to filter |
-| Ctrl+R | Search command history |
-| Ctrl+T | Pick files |
-| Alt+C | Change directories |
-| Alt+A | Search previous command arguments |
+| Keys   | Action                                               |
+| ------ | ---------------------------------------------------- |
+| Tab    | Open the inline completion menu, then type to filter |
+| Ctrl+R | Search command history                               |
+| Ctrl+T | Pick files                                           |
+| Alt+C  | Change directories                                   |
+| Alt+A  | Search previous command arguments                    |

@@ -67,16 +67,16 @@ Place scripts directly in `config/modules/<name>/scripts/` or
 `.sh` runs on Unix. Untagged `.py` and `.ps1` run on all supported platforms.
 Tags narrow selection, as in `setup.mac.sh` or `setup.mac.win.ps1`.
 
-| Tag | Runs on |
-| --- | --- |
-| `.mac` | macOS |
+| Tag     | Runs on     |
+| ------- | ----------- |
+| `.mac`  | macOS       |
 | `.unix` | macOS, WSL2 |
-| `.win` | Windows |
-| `.wsl` | WSL2 |
+| `.win`  | Windows     |
+| `.wsl`  | WSL2        |
 
-| Prefix | When it runs |
-| --- | --- |
-| `init_` | Before dotfiles and packages |
-| `up_` | Only during `mc upgrade` |
-| `_` | Helper, never auto-executed |
-| None | Every deployment, after packages |
+| Prefix  | When it runs                     |
+| ------- | -------------------------------- |
+| `init_` | Before dotfiles and packages     |
+| `up_`   | Only during `mc upgrade`         |
+| `_`     | Helper, never auto-executed      |
+| None    | Every deployment, after packages |
