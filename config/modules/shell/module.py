@@ -43,7 +43,8 @@ module = Module(
         # files
         Package(brew="micro", winget="zyedidia.micro"),  # text editor
         Package(brew="eza", winget="eza-community.eza"),  # ls replacement
-        Package(brew="bat-extras", winget="sharkdp.bat"),  # cat replacement
+        Package(brew="bat", winget="sharkdp.bat"),  # cat replacement
+        Package(brew="bat-extras"),
         # search
         Package(brew="fd", winget="sharkdp.fd"),  # title search
         Package(brew="ripgrep", winget="BurntSushi.ripgrep.MSVC"),  # content search

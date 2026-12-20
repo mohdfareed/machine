@@ -116,8 +116,8 @@ def test_install_only_when_selected_manager_lacks_package(monkeypatch, commands,
         else [],
     }[source]
     expected_install = {
-        "brew": ["brew", "install", identity],
-        "cask": ["brew", "install", "--cask", identity],
+        "brew": ["brew", "install", "--no-ask", identity],
+        "cask": ["brew", "install", "--no-ask", "--cask", identity],
         "mas": ["mas", "install", str(identity)],
         "scoop": ["scoop", "install", identity],
         "winget": [
@@ -173,7 +173,7 @@ def test_preview_shows_installation_without_presence_checks(monkeypatch, command
     monkeypatch.setattr(machine_packages, "run", preview)
 
     machine_packages.install_packages([managed, custom], env={}, dry_run=True)
-    assert commands == [["brew", "install", "managed"], "setup-custom"]
+    assert commands == [["brew", "install", "--no-ask", "managed"], "setup-custom"]
 
 
 def test_query_failure_stops_before_installing(monkeypatch, commands):
@@ -300,7 +300,12 @@ def test_presence_cache_does_not_survive_an_invocation(monkeypatch, commands):
         machine_packages.install_packages([package, cask, package], env={}, dry_run=False)
     assert queries == [{"brew", "cask"}, {"brew", "cask"}]
     assert (
-        commands == [["brew", "install", "example"], ["brew", "install", "--cask", "example"]] * 2
+        commands
+        == [
+            ["brew", "install", "--no-ask", "example"],
+            ["brew", "install", "--no-ask", "--cask", "example"],
+        ]
+        * 2
     )
 
 
@@ -415,7 +420,7 @@ def test_manager_setup_installs_only_missing_native_managers(
         return
     assert len(commands) == 1
     if PkgManager.MAS in managers:
-        assert commands[0] == ["brew", "install", "mas"]
+        assert commands[0] == ["brew", "install", "--no-ask", "mas"]
         return
     assert commands[0] == (
         "$installer = Invoke-RestMethod -Uri https://get.scoop.sh\n"
@@ -426,7 +431,7 @@ def test_manager_setup_installs_only_missing_native_managers(
 def test_manager_setup_stops_on_native_installation_failure(monkeypatch):
     monkeypatch.setattr(machine_managers, "find_executable", lambda *args, **kwargs: None)
     commands = []
-    failure = subprocess.CalledProcessError(1, ["brew", "install", "mas"])
+    failure = subprocess.CalledProcessError(1, ["brew", "install", "--no-ask", "mas"])
 
     def fail(command, **kwargs):
         commands.append(command)
@@ -436,4 +441,4 @@ def test_manager_setup_stops_on_native_installation_failure(monkeypatch):
     with pytest.raises(subprocess.CalledProcessError) as caught:
         machine_managers.setup_managers([PkgManager.MAS, PkgManager.SCOOP], env={}, dry_run=False)
     assert caught.value is failure
-    assert commands == [["brew", "install", "mas"]]
+    assert commands == [["brew", "install", "--no-ask", "mas"]]
