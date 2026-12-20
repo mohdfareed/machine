@@ -105,6 +105,7 @@
     // File formats
     "html": true,
     "ini": true,
+    "env": true,
     "log": true,
     "mermaid": true,
     "toml": true,
