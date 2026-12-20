@@ -4,7 +4,7 @@ from pathlib import Path
 
 from app.config.models import Machine, Package, Platform
 from app.runtime.env import PLATFORM
-from config.modules import dev, onepass, shell, ssh, system, terminal
+from config.modules import dev, onepass, shell, ssh, system, tailscale, terminal
 
 sib_script_install_path = '$env:STEAM_INPUT_BRIDGE_REPO = "$env:DEV\\steam-input-bridge"'
 sib_script_url = (
@@ -30,13 +30,12 @@ manifest = Machine(
             onepass,
             shell,
             ssh,
+            tailscale,
             terminal,
             dev,
         ]
     ),
     packages=[
-        # Networking
-        Package(name="tailscale", winget="Tailscale.Tailscale"),
         # System Utilities
         Package(name="sys-internals", winget="Microsoft.Sysinternals.Suite"),
         Package(name="power-toys", winget="microsoft.PowerToys"),

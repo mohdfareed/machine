@@ -2,7 +2,7 @@
 
 ## Choose the owner
 
-Keep the six shared modules under `config/modules/`. Group resources by function.
+Keep shared modules under `config/modules/`. Group resources by function.
 Only selected modules and their prerequisites apply. Machine-specific setup lives
 in `config/machines/<id>/machine.py` and adjacent resources.
 
@@ -13,6 +13,7 @@ in `config/machines/<id>/machine.py` and adjacent resources.
 | `ssh` | Inbound OpenSSH, depends on `shell` |
 | `dev` | Development runtimes, editors and agents including Codex |
 | `onepass` | Optional desktop app, CLI, SSH integration and Git signing |
+| `tailscale` | Native client on personal hosts only. Keep work machines and WSL excluded. |
 | `system` | Explicitly selected OS settings, features and maintenance |
 
 WSL uses system, shell and dev without desktop editors. Keep personal editor

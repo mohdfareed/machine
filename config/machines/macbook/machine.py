@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from app.config.models import Machine, Package
-from config.modules import dev, onepass, shell, system, terminal
+from config.modules import dev, onepass, shell, system, tailscale, terminal
 
 _dev = Path.home() / "Developer"
 
@@ -19,6 +19,7 @@ manifest = Machine(
         system,
         shell,
         onepass,
+        tailscale,
         terminal,
         dev,
     ],
@@ -51,7 +52,6 @@ manifest = Machine(
         Package(cask="sf-symbols"),
         Package(cask="font-computer-modern"),
         # System
-        Package(cask="tailscale"),  # vpn
         Package(cask="windows-app"),  # win remote desktop
         Package(name="unfold", mas=6760872758),  # quickLook plugin
         Package(cask="swish"),  # trackpad gestures
