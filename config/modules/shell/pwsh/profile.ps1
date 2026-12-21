@@ -13,6 +13,7 @@ $env:EDITOR = 'micro'
 $env:VISUAL = 'zed --wait'
 $env:PIP_REQUIRE_VIRTUALENV = $true
 $env:GOPATH = Join-Path $HOME '.go'
+$env:CLAUDE_CODE_PACKAGE_MANAGER_AUTO_UPDATE = 1
 
 # Define binary paths.
 $env:PATH += "$([IO.Path]::PathSeparator)/usr/local/bin/"         # system

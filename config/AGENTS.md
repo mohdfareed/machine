@@ -11,7 +11,8 @@ in `config/machines/<id>/machine.py` and adjacent resources.
 | `terminal` | Terminal applications and startup arguments |
 | `shell` | PowerShell, prompt, CLI tools, Git and SSH client |
 | `ssh` | Inbound OpenSSH, depends on `shell` |
-| `dev` | Development runtimes, editors and agents including Codex |
+| `dev` | Development runtimes, editors and editor-specific AI settings |
+| `agents` | ChatGPT, Codex CLI, Claude and Claude Code on personal Macs and Windows |
 | `onepass` | Optional desktop app, CLI, SSH integration and Git signing |
 | `tailscale` | Native client on personal hosts only. Keep work machines and WSL excluded. |
 | `system` | Explicitly selected OS settings, features and maintenance |

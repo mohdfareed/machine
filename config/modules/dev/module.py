@@ -1,4 +1,4 @@
-"""Development runtimes, agents, and desktop editors."""
+"""Development runtimes and desktop editors."""
 
 import os
 from pathlib import Path
@@ -63,7 +63,6 @@ module = Module(
         Package(brew="python-freethreading"),
         Package(name="go", brew="go", winget="golang.Go"),
         Package(name="dotnet", cask="dotnet-sdk", winget="Microsoft.DotNet.SDK.10"),
-        Package(name="codex", cask="codex", winget="OpenAI.Codex"),
         Package(
             name="vscode",
             cask="visual-studio-code",

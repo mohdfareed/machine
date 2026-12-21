@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from app.config.models import Machine, Package
-from config.modules import dev, onepass, shell, system, tailscale, terminal
+from config.modules import agents, dev, onepass, shell, system, tailscale, terminal
 
 _dev = Path.home() / "Developer"
 
@@ -21,6 +21,7 @@ manifest = Machine(
         onepass,
         tailscale,
         terminal,
+        agents,
         dev,
     ],
     files=[],
@@ -43,7 +44,6 @@ manifest = Machine(
         Package(brew="tesseract", winget="tesseract-ocr.tesseract"),  # ocr
         # Productivity
         Package(cask="craft"),
-        Package(cask="chatgpt"),
         Package(name="keynote", mas=361285480),
         Package(name="numbers", mas=361304891),
         Package(name="pages", mas=361309726),

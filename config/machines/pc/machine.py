@@ -4,7 +4,7 @@ from pathlib import Path
 
 from app.config.models import Machine, Package, Platform
 from app.runtime.env import PLATFORM
-from config.modules import dev, onepass, shell, ssh, system, tailscale, terminal
+from config.modules import agents, dev, onepass, shell, ssh, system, tailscale, terminal
 
 sib_script_install_path = '$env:STEAM_INPUT_BRIDGE_REPO = "$env:DEV\\steam-input-bridge"'
 sib_script_url = (
@@ -32,6 +32,7 @@ manifest = Machine(
             ssh,
             tailscale,
             terminal,
+            agents,
             dev,
         ]
     ),
@@ -47,7 +48,6 @@ manifest = Machine(
         Package(brew="7zip", winget="7zip.7zip"),  # archiving
         Package(name="icloud", winget="9PKTQ5699M62"),
         # Utilities
-        Package(name="chatgpt", winget="9PLM9XGG6VKS"),
         Package(name="raycast", winget="9PFXXSHC64H3"),
         Package(name="craft", winget="LukiLabs.Craft"),
         # FIXME: Spotify installer fails with winget error: -1978335212
