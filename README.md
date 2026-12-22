@@ -1,150 +1,72 @@
-# Machine Setup & Dotfiles
+# Machine Configuration & Setup
 
-Cross-platform dotfiles and machine manager for macOS, Windows, and Linux.
+Use `mc` to install packages, link dotfiles and run setup scripts for a
+machine. For self-hosted services, see the [homelab setup](https://github.com/mohdfareed/homelab).
 
-## Setup
+## Requirements
 
-Bootstrap a bare machine (installs `uv` and `git` if needed, clones repo, installs `mc`):
+- Windows: [App Installer](https://learn.microsoft.com/en-us/windows/package-manager/winget/)
 
-**Unix (macOS/Linux/WSL):**
+## Bootstrap
+
+Bootstrap installs the checkout and CLI, then asks which machine to deploy
+if none is selected. The default checkout is `~/.machine`. Set `$env:MC_HOME`
+first to choose a different checkout.
+
+### macOS
+
+Run in a POSIX shell.
 
 ```sh
-curl -LsSf https://raw.githubusercontent.com/mohdfareed/machine/main/scripts/bootstrap.sh | sh
+# MC_HOME=~/.machine
+repo="https://raw.githubusercontent.com/mohdfareed/machine/main"
+curl -LsSf "$repo/scripts/bootstrap.sh" | sh -s -- --deploy
 ```
 
-**Windows (PowerShell):**
+### Windows
+
+Run in PowerShell.
 
 ```powershell
-irm https://raw.githubusercontent.com/mohdfareed/machine/main/scripts/bootstrap.ps1 | iex
+$repo = "https://raw.githubusercontent.com/mohdfareed/machine/main"
+$script = Invoke-RestMethod "$repo/scripts/bootstrap.ps1"
+& ([scriptblock]::Create($script)) -Deploy
 ```
 
-The repo is cloned to `~/.machine` by default. Override with `MC_HOME=<path>` before running.
-Re-run bootstrap on an existing machine to reinstall the CLI after moving the repo:
+Restart the shell after bootstrap so `mc` is on `PATH`. If you move the
+checkout, [reinstall the CLI from its new location](app/README.md).
 
-```sh
-cd $MC_HOME
-./scripts/bootstrap.sh
+### WSL2
+
+After deploying Windows, run these commands in PowerShell with Ubuntu as
+the default WSL distribution. Select the same machine ID as on Windows.
+
+```powershell
+Set-Location (mc show home)
+wsl -- sh ./scripts/bootstrap.sh --deploy
 ```
+
+On WSL2, `mc upgrade` updates both Homebrew and Ubuntu system packages.
 
 ## Usage
 
-```sh
-mc apply [modules]   # Deploy configs, packages, and scripts
-mc sync              # Pull and push latest repo changes
-mc update [modules]  # Update packages and run update scripts
+```powershell
+mc show          # Inspect the selected machine
+mc deploy -n     # Preview setup
+mc deploy        # Apply the selected machine's configuration
+mc deploy shell  # Apply only the shell module and its prerequisites
+mc upgrade       # Upgrade packages and run maintenance scripts
+mc sync          # Sync main, submodules and the CLI
 ```
 
-Run `mc -h` or `mc <command> -h` for full options.
+Use `-n` or `--dry-run` after `deploy`, `upgrade` or `sync` to preview.
+For diagnostic traces and tracebacks, use `mc --debug deploy -n`.
 
-## Design
+## Post-installation
 
-```txt
-~/.machine/
-├── config/                  <- shared modules (git, shell, ...)
-│   └── <name>/
-│       ├── module.py        <- Module(files, packages, scripts)
-│       └── ...
-├── machines/                <- per-host manifests
-│   └── <id>/
-│       ├── manifest.py      <- MachineManifest(modules, files, packages, scripts)
-│       ├── machine.env      <- committed config vars (paths, hostname, ...)
-│       └── ...
-└── src/machine/             <- CLI (core.py, app.py, cli.py, manifest.py)
-```
-
-**Modules** (`config/<name>/module.py`) export a `Module`:
-
-| Field       | Description                                                         |
-| ----------- | ------------------------------------------------------------------- |
-| `files`     | `FileMapping(source, target)` → symlinked to `~`                    |
-| `packages`  | `Package(name, brew=, apt=, snap=, winget=, scoop=, mas=, script=)` |
-| `scripts`   | Platform-tagged scripts to run                                      |
-| `overrides` | `FileMapping(source, target)` → machine-local override symlinks     |
-| `depends`   | Module names that must be included before this                      |
-
-**Manifests** (`machines/<id>/manifest.py`) export a `MachineManifest`:
-
-| Field      | Description                                 |
-| ---------- | ------------------------------------------- |
-| `name`     | Public display name; defaults to machine ID |
-| `modules`  | Module names to compose                     |
-| `files`    | Machine-specific symlinks                   |
-| `packages` | Machine-specific packages                   |
-| `scripts`  | Machine-specific scripts                    |
-
-**Platform tags** on script filenames filter by platform - no tag means all platforms:
-
-| Tag      | Runs on                 |
-| -------- | ----------------------- |
-| `.macos` | macOS                   |
-| `.linux` | Linux                   |
-| `.unix`  | macOS, Linux, WSL, GHCS |
-| `.win`   | Windows                 |
-| `.wsl`   | WSL                     |
-| `.ghcs`  | GitHub Codespaces       |
-
-**Script prefixes** control execution behavior:
-
-| Prefix   | Behavior                                 |
-| -------- | ---------------------------------------- |
-| `init_`  | Runs before packages (env/tool setup)    |
-| `once_`  | Runs once per machine, then skipped      |
-| `watch_` | Reruns when the script's content changes |
-| `up_`    | Runs only during `mc update`             |
-
-**Env vars** are available to every script subprocess at runtime via three-tier sourcing:
-
-1. `~/.env` - generated by `mc apply`, contains only `MC_HOME` and `MC_ID`
-2. `$MC_HOME/machines/$MC_ID/machine.env` - machine-specific config vars
-3. `$MC_PRIVATE/env/$MC_ID.env` - machine secrets, plain dotenv format
-
-`mc` loads all three tiers into every script subprocess.
-Shell profiles (`.zshenv`, `profile.ps1`) source the same three tiers.
-
-**Local overrides:** modules declare which machine-specific files they accept via the `overrides` field.
-Drop matching files in your machine dir and they are auto-discovered and symlinked:
-
-- `~/.gitconfig.local` - declared by `git` module, included by gitconfig
-- `~/.zshenv.local` - declared by `shell` module, sourced by zshenv
-- `~/.zshrc.local` - declared by `shell` module, sourced by zshrc
-- `~/term.settings.json` - declared by `win-term` module, used by Windows Terminal
-
-### Secrets (`MC_PRIVATE`)
-
-Secrets are stored outside the repo in `MC_PRIVATE` - defaults to `app_dir/private`
-but typically overridden in `machine.env` (e.g. `$ICLOUD/.machine` on macOS,
-`$HOME/.machine` on Linux). The directory is never checked into git.
-
-```txt
-MC_PRIVATE/
-├── env/
-│   └── <MC_ID>.env  <- per-machine secrets (plain dotenv)
-├── ssh/
-│   └── <MC_ID>      <- machine private key (optional)
-│   └── <MC_ID>.pub  <- matching public key (optional)
-```
-
-### Docker Services
-
-The `homelab` module (`config/homelab/`) deploys and manages Docker Compose services over Tailscale.
-See [config/homelab/README.md](config/homelab/README.md) for architecture,
-environment variables, and setup instructions.
-
-Any machine can include this module as a deployment target.
-By default, the `homelab` machine acts as the central orchestrator and also
-serves as a target for its own services.
-
-## Development
-
-```sh
-cd $MC_HOME
-
-# build and run for development
-uv sync --dev
-uv run mc --help
-
-# format and auto-fix (run before committing)
-./scripts/fix.sh
-# code validation (run before committing)
-./scripts/check.sh
-```
+- **Tailscale** — Sign in to reach connected machines over SSH using the keys
+  stored in 1Password.
+- **1Password** — On machines using `onepass`, sign in and open Developer
+  settings. Enable **SSH Agent**, **Generate SSH config files with bookmarked
+  hosts** and **Developer Integrations**. Restart 1Password so its SSH agent
+  can take over.

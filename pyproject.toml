@@ -1,51 +1,75 @@
 [project]
 name = "machine"
-version = "0.4.0"
+version = "1.4.1"
 description = "Machine setup CLI app."
 readme = "README.md"
 
-# # MARK: - Dependencies
+# ═════════════════════════════════════════════════════════════════════════════
+# MARK: Dependencies
+# ═════════════════════════════════════════════════════════════════════════════
 
 requires-python = ">=3.14"
 dependencies = [
-    "rich>=14.0",
-    "typer>=0.21",
-    "pydantic>=2.12",
+  "click>=8.5",
+  "rich>=15.0",
+  "typer>=0.29.3",
+  "pydantic>=2.14.4",
+  "platformdirs>=4.14.9",
 ]
 
 [dependency-groups]
 dev = [
-    "pyright>=1.1",
-    "pytest>=8.0",
-    "ruff>=0.14",
-    "shellcheck-py>=0.11",
+  "flask>=3.1", # test local servers (e.g. wake-pc)
+  "pyright>=1.1",
+  "pytest>=9.1",
+  "ruff>=0.17.6",
+  "shellcheck-py>=0.11",
+  "typos>=1.50",
 ]
 
-# # MARK: - Build System
+# ═════════════════════════════════════════════════════════════════════════════
+# MARK: Build System
+# ═════════════════════════════════════════════════════════════════════════════
 
 [project.scripts]
-mc = "machine.cli:main"
+mc = "app.cli.entry:main"
 
 [build-system]
-requires = ["uv_build>=0.9,<0.12"]
+requires = ["uv_build>=0.13.10,<0.14"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
-module-name = ["machine"]
+module-name = ["app"]
+module-root = ""
 
-# # MARK: - Tool Configuration
+# ═════════════════════════════════════════════════════════════════════════════
+# MARK: Tool Configuration
+# ═════════════════════════════════════════════════════════════════════════════
 
 [tool.ruff]
 line-length = 100
-src = ["src", "config", "machines"]
+src = ["app", "config"]
+extend-exclude = ["archive"]
 
 [tool.ruff.lint]
-select = ["E", "I", "W", "RUF"]
+select = ["E", "W", "I", "UP", "RUF"]
 
 [tool.pyright]
-pythonVersion = "3.14"
+exclude = [
+  "archive",
+  "**/node_modules",
+  "**/__pycache__",
+  "**/.*",
+]
 typeCheckingMode = "standard"
 useLibraryCodeForTypes = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.typos.files]
+extend-exclude = ["archive/"]
+
+[tool.typos.default.extend-words]
+# PowerShell's case-insensitive not-equal operator.
+ine = "ine"
