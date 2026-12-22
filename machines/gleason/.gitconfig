@@ -7,5 +7,5 @@
     gpgsign = false
 
 ; azure authentication
-[url "https://<PAT>:x-oauth-basic@dev.azure.com/"]
-	insteadOf = https://dev.azure.com/
+[url "https://gwr-npd@dev.azure.com/gwr-npd/"]
+    insteadOf = https://dev.azure.com/gwr-npd/
