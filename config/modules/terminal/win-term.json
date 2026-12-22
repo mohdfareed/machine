@@ -55,10 +55,13 @@
         "startingDirectory": "%USERPROFILE%"
       },
       {
-        "guid": "{48c4878f-4609-55f2-9767-d410a7784339}",
+        "commandline": "C:\\windows\\system32\\wsl.exe --cd ~",
+        "guid": "{e58dac9b-4df9-4ca3-b1c6-cf49d37f6b33}",
         "hidden": false,
+        "icon": "%USERPROFILE%\\AppData\\Local\\wsl\\{22b8fb22-7866-4f81-9a46-e0c1d807fcdf}\\shortcut.ico",
         "name": "WSL",
-        "source": "Microsoft.WSL"
+        "pathTranslationStyle": "wsl",
+        "suppressApplicationTitle": true
       },
       {
         "guid": "{0caa0dad-35be-5f56-a8ff-afceeeaa6101}",
@@ -81,11 +84,18 @@
         "startingDirectory": "%USERPROFILE%\\Dev\\GEMS\\Gems.Machine"
       },
       {
-        "commandline": "pwsh.exe -NoLogo",
-        "guid": "{d32ec650-0820-414c-93b7-4caca9509156}",
+        "guid": "{16208362-94fc-5b1f-a491-5b2624d5ab56}",
+        "hidden": true,
+        "name": "Visual Studio Debug Console",
+        "source": "VSDebugConsole"
+      },
+      {
+        "commandline": "pwsh.exe -NoExit -Command \"&{Import-Module \"\"\"C:\\Program Files\\Microsoft Visual Studio\\18\\Professional\\Common7\\Tools\\Microsoft.VisualStudio.DevShell.dll\"\"\"; Enter-VsDevShell 85453697 -SkipAutomaticLocation -DevCmdArguments \"\"\"-arch=x64 -host_arch=x64\"\"\"}\"",
+        "guid": "{7406fe85-68cc-41db-867a-f6c7d3b562a9}",
         "hidden": false,
-        "name": "GEMS Core",
-        "startingDirectory": "%USERPROFILE%\\Dev\\GEMS\\Gems.Core"
+        "icon": "ms-appx:///ProfileIcons/vs-pwsh.png",
+        "name": "Visual Studio PowerShell",
+        "startingDirectory": "C:\\Program Files\\Microsoft Visual Studio\\18\\Professional"
       }
     ]
   },
