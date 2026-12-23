@@ -10,20 +10,26 @@ Reads two files with key=value lines, then reports:
   - Keys only in the second file
   - Keys present in both files but with different values
 """
+
 import sys
 from pathlib import Path
+
 
 def parse_file(path):
     """Parse a simple key=value file into a dict."""
     data = {}
+
     for line in Path(path).read_text().splitlines():
         line = line.strip()
-        if not line or line.startswith('#'):
-            continue
-        if '=' in line:
-            key, val = line.split('=', 1)
+        if not line or line.startswith("#"):
+            continue  # Skip empty lines and comments
+
+        if "=" in line:
+            key, val = line.split("=", 1)
             data[key] = val
+
     return data
+
 
 def main():
     if len(sys.argv) != 3:
@@ -44,16 +50,20 @@ def main():
         print(f"Keys only in {file1}:")
         for k in sorted(only1):
             print(f"  {k} = {data1[k]}")
+
     if only2:
         print(f"Keys only in {file2}:")
         for k in sorted(only2):
             print(f"  {k} = {data2[k]}")
+
     if mismatched:
         print("Keys with mismatched values:")
         for k in sorted(mismatched):
             print(f"  {k}: {data1[k]} != {data2[k]}")
+
     if not (only1 or only2 or mismatched):
         print("All keys and values match.")
+
 
 if __name__ == "__main__":
     main()
