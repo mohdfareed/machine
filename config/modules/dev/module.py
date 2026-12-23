@@ -62,7 +62,7 @@ module = Module(
         Package(name="python", brew="python", winget="Python.Python.3.14"),
         Package(brew="python-freethreading"),
         Package(name="go", brew="go", winget="golang.Go"),
-        Package(name="dotnet", cask="dotnet-sdk", winget="Microsoft.DotNet.SDK.10"),
+        Package(name="dotnet", cask="dotnet-sdk", winget="Microsoft.DotNet.SDK.11"),
         Package(
             name="vscode",
             cask="visual-studio-code",

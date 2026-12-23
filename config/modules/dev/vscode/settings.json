@@ -31,7 +31,10 @@
   "workbench.panel.showLabels": false,
   "editor.smoothScrolling": true,
   "editor.cursorSmoothCaretAnimation": "on",
-  "editor.rulers": [80, 120],
+  "editor.rulers": [
+    80,
+    120
+  ],
   // MARK: startup
   // ══════════════════════════════════════════════════════════════════════════
   "workbench.editor.empty.hint": "hidden",
@@ -71,13 +74,28 @@
   },
   // Powershell
   "terminal.integrated.profiles.osx": {
-    "PowerShell": { "path": "pwsh", "args": ["-NoLogo"] },
+    "PowerShell": {
+      "path": "pwsh",
+      "args": [
+        "-NoLogo"
+      ]
+    },
   },
   "terminal.integrated.profiles.linux": {
-    "PowerShell": { "path": "pwsh", "args": ["-NoLogo"] },
+    "PowerShell": {
+      "path": "pwsh",
+      "args": [
+        "-NoLogo"
+      ]
+    },
   },
   "terminal.integrated.profiles.windows": {
-    "PowerShell": { "path": "pwsh.exe", "args": ["-NoLogo"] },
+    "PowerShell": {
+      "path": "pwsh.exe",
+      "args": [
+        "-NoLogo"
+      ]
+    },
   },
   "terminal.integrated.defaultProfile.osx": "PowerShell",
   "terminal.integrated.defaultProfile.linux": "PowerShell",
@@ -203,7 +221,9 @@
     "notebook.source.organizeImports": "explicit",
     "notebook.source.fixAll": "explicit",
   },
-  "python.testing.pytestArgs": ["--color=yes"],
+  "python.testing.pytestArgs": [
+    "--color=yes"
+  ],
   "python.useEnvironmentsExtension": true,
   // MARK: c#
   // ══════════════════════════════════════════════════════════════════════════
