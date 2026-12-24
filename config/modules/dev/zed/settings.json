@@ -230,6 +230,10 @@
   },
   "agent_servers": {
     "codex-acp": {
+      "default_config_options": {
+        "fast-mode": "fast",
+        "mode": "agent",
+      },
       "type": "registry",
     },
     "claude-acp": {
