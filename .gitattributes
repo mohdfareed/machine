@@ -1,0 +1,9 @@
+# default
+* text=auto
+
+# unix
+*.sh text eol=lf
+
+# windows
+*.bat text eol=crlf
+*.cmd text eol=crlf

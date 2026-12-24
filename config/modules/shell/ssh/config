@@ -1,0 +1,2 @@
+# Load optional client integrations and local host settings (1Password).
+Include ~/.ssh/config.d/*

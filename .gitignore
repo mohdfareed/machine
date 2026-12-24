@@ -3,11 +3,12 @@
 
 # project
 __pycache__/
-.venv/
 .pytest_cache/
+.reports/
 .ruff_cache/
-lazy-lock.json
+.uv-cache/
+.venv/
+dist/
 
-# docker runtime data (created by containers, not tracked)
-**/docker/**/data/
-**/docker/**/logs/
+# machine deployment
+.env*

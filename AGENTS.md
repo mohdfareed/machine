@@ -1,96 +1,90 @@
-# Dev Machine (`mc`)
+# Dev Machine (mc)
 
-Cross-platform machine bootstrapper and dotfile manager.
+Personal bootstrap and dotfile manager for Apple Silicon macOS, Windows and
+Ubuntu WSL2. Linux containers are independent of host support.
 
-> **Agent instruction:** This file contains project-specific conventions,
-> constraints, and preferences that shape how you work on this codebase.
-> When the user states a preference or rule ("never do X", "always use Y"),
-> add it here. When the project changes in a way that contradicts an existing
-> note, update or remove it. Do this proactively - don't wait to be asked.
->
-> For cross-session memory (context from previous conversations), use the
-> `machine-memories` MCP tool. This file is for durable coding standards, not
-> session notes.
->
-> ALWAYS ensure the README.md, AGENTS.md, and the memories MCP tool are
-> consistent and up-to-date with the latest project conventions and rules.
+## Start here
 
-## Tech Stack
+- For operational work, identify the actual host and compare its state with the
+  selected manifest. A declaration alone does not prove deployment.
+- **Homelab requires review and explicit approval.** Before SSH, deployment or
+  any live change, the owner must review the repository changes and explicitly
+  approve deployment. Local review can proceed without contacting the host.
+- Inspect only relevant state. Never print credentials, read private keys into
+  the app, or commit secrets, tokens, histories, caches or generated local data.
+  Keep 1Password optional for ordinary Git and SSH. Gleason prohibits it.
+- Preserve user edits, staged changes, recovery copies and runtime data. Keep
+  `archive/` intact and out of checks and automatic fixes. Configuration repairs
+  and data transfers are separate from routine deployment.
 
-- **Language**: Python 3.14+
-- **CLI**: Typer + Rich
-- **Config**: Pydantic models, Python manifests
-- **Packaging**: uv (build, lock, tool install)
-- **Linting**: Ruff (line-length 100, rules: E, I, W, RUF)
-- **Type checking**: Pyright (standard mode)
+## Find the relevant instructions
 
-## Project Layout
+Read each applicable guide before editing, including when starting at the root.
+For cross-cutting changes, follow both the declaration and implementation guides.
 
-- `src/machine/` - Python package (CLI app)
-- `config/` - Shared dotfiles and configs
-- `machines/` - Per-host configurations
-- `scripts/bootstrap.sh` / `scripts/bootstrap.ps1` - Bare-machine bootstrap
+| Working on | Read |
+| --- | --- |
+| CLI, resolution, deployment, runtime or app tests | `app/AGENTS.md` |
+| Modules, manifests, packages, files or setup scripts | `config/AGENTS.md` |
+| PowerShell, login shells or completions | `config/modules/shell/AGENTS.md` as well |
+| Homelab, including local review | `config/machines/homelab/AGENTS.md` in the separate submodule |
 
-## Architecture
+Use `.agents/skills/machine-troubleshooting/SKILL.md` for live discrepancies
+and `.agents/skills/machine-deployment/SKILL.md` for deployment, upgrade or sync.
+For homelab work, read the matching skill under the submodule's `.agents/skills/`
+directly. If the checkout is missing, report the gap before any host action.
 
-### Module (`config/<name>/module.py`)
+## Verify changes
 
-Exports a `Module(files, packages, scripts, depends)`. All fields use simple
-types - `depends` and manifest `modules` are `list[str]` (module names).
-Scripts under `scripts/` are auto-discovered; explicit `scripts=` list
-is only needed for files outside that directory. `depends=["other"]`
-auto-includes prerequisite modules in manifests (deduped, ordered before
-the dependent).
+- Run `./scripts/check.py` on Unix or `uv run --no-sync python scripts/check.py`
+  on Windows. Checks are non-mutating. Use `uv run mc --help` for the dev CLI.
+- Only for requested pre-commit preparation, use `./scripts/fix.py` or
+  `uv run python scripts/fix.py` on Windows. It upgrades and syncs dependencies,
+  fixes spelling without renaming files, formats, lints and normalizes script modes.
+- Keep checks and fixes independent of machine selection, deployment managers
+  and Full Disk Access. Group tools into 4–6 scripts in `scripts/checks/`.
+  Use named CI steps, native output and pytest artifacts.
+- Permanent tests cover `app/` business logic only. Use temporary mocked checks
+  for configuration, manifests, setup and bootstrap. Use `mc validate -m ID`
+  for native configuration and manager checks. Verify Windows compatibility
+  for file, path and script changes. State which platforms actually ran.
+- Inspect equivalent cases and both staged and unstaged diffs. Verify the
+  affected workflow, review the final diff and report unresolved cases.
 
-### Manifest (`machines/<id>/manifest.py`)
+## Design and code
 
-Exports a `MachineManifest(modules, files, packages, scripts)`.
-Composes modules and adds machine-specific overrides.
+- Follow established patterns. Fix the owning mechanism and keep changes
+  focused on demonstrated needs. Avoid speculative layers and trivial wrappers.
+- Shared tools belong in modules, host choices in manifests, orchestration in
+  `app/`. Standalone services own their code, dependencies, tests and docs.
+  Preserve Docker Compose Dependabot configuration here.
+- Prefer cross-editor policy in shared tool configuration such as `pyproject.toml`.
+  Keep editor tasks portable with shell builtins or repo-managed commands.
+- Keep substantive code in its own language and shell entrypoints thin.
+  Preserve existing setup phases, messages and behavior during focused edits.
+  Reuse existing icon assets.
+- Handle skips and failures early, preserving cleanup. Give collections of
+  names a descriptive variable with one item per line before iterating.
+- Put public interfaces first, document them concisely and prefix private
+  helpers with `_`. Explain non-obvious internal decisions with comments.
+- Separate meaningful steps with blank lines and brief action comments.
+  For section markers, put `MARK: Title` between commented `=` borders of
+  79 characters including indentation and the language's comment prefix.
 
-### Cross-Platform Requirements
+## Maintain guidance
 
-- Always verify Windows compatibility when touching files, paths, or scripts
-- Windows SSH client is OpenSSH (built into Windows 10+): supports `~`, `IgnoreUnknown`
-- Shell scripts need platform tags (`.unix.sh` / `.win.ps1`) - never assume Unix-only
-- Path separators: use `pathlib.Path` in Python; avoid hardcoded `/` in target strings
-
-### Key Conventions
-
-- Before writing new code, check the codebase for existing patterns and follow them
-- `~/.env` is the only generated file - written by `mc apply` with just `MC_HOME` and `MC_ID`
-- Define packages with `Package(...)` directly; package helper constructors (`brew(...)`, `apt(...)`, etc.) are removed
-- Use `cask=` for Homebrew casks; package source selection is platform-aware and should replace package-level `if PLATFORM ...` conditionals in manifests/modules
-- Use `platforms=` only when a package is intentionally restricted or script-only; normal multi-manager package selection should not need manifest-level platform conditionals
-- Platform tags on scripts: `name.macos.sh`, `name.unix.sh`, `name.win.ps1`
-- Script prefixes: `once_` = run once, `watch_` = re-run on file change, `init_` = run before packages, `up_` = run only during `mc update`, `_` = helper (never auto-executed, sourced by other scripts)
-- Execution order: files → `init_*` scripts → packages → remaining scripts
-- `mc apply` only installs missing packages; upgrades belong to `mc update`. If a package exists but is not managed by the requested manager, `mc apply` should still install it with that manager
-- Script-only packages use `Package.name` as the installed-command check during `mc apply`; `mc update` re-runs script-backed packages
-- Machine extras: `extra.zsh` → `~/.zshrc.local`
-- Repo root derived from `Path(__file__).parents[2]` - no env var needed
-- App data: `typer.get_app_dir("mc")` for logs/state
-- State file: `app_dir/state.json` tracks script runs; package presence is determined from the requested package manager at apply time
-- Workspace-local editor config lives in `.vscode/` for VS Code and `.zed/` for Zed only for repo-specific file associations and context servers; personal editor defaults belong in `config/vscode/` and `config/zed/`
-- Editor tasks should avoid ad hoc external tool dependencies; prefer shell builtins or repo-managed entrypoints so tasks stay portable across machines
-- Shared repo policy should prefer cross-editor files (`pyproject.toml`, `.editorconfig`, `.shellcheckrc`, `.markdownlint.json`, `.cspell.json`) over editor-specific settings
-- Three-tier env sourcing (`.zshenv` / `profile.ps1` / `build_script_env`):
-  1. `~/.env` - generated by `mc apply`, contains only `MC_HOME` and `MC_ID`
-  2. `$MC_HOME/machines/$MC_ID/machine.env` - committed config vars (paths, hostname, ...)
-  3. `$MC_PRIVATE/env/$MC_ID.env` - secrets, one file per machine, plain dotenv
-- `mc` loads all three tiers into every script subprocess - scripts should NOT re-source them
-- `machine.env` uses plain `KEY=VALUE` (no `export`); values may reference earlier vars
-- Keep code minimal - avoid unnecessary abstractions, callbacks, or progress bars; small user-facing scripts should keep their main flow local and readable
-- Keep `AGENTS.md` lean: only record durable, project-wide conventions, not one-off notes for a single helper or cleanup
-- Avoid trivial helper wrappers like `def _target(name): return str(base / name)`; use `str(base / path)` directly unless the helper adds real behavior
-- If a package/file/script list is just static data used once, keep it inline in the `Module(...)` or `MachineManifest(...)` definition; only extract it when there is real logic or reuse
-- Do not add scripts whose only job is printing setup reminders; put that guidance in docs unless the script performs real work
-- `MC_PRIVATE` defaults to `app_dir/private`; `machine.env` may override (e.g. `$ICLOUD/.machine`)
-- Scripts skip gracefully when `MC_PRIVATE` directory doesn't exist
-- `README.md` is high-level only: purpose, setup, top-level usage, broad layout, and links to deeper docs
-- Do NOT put low-level conventions, override mechanics, env layering, editor wiring, file inventories, or edge-case behavior in `README.md`; put those in `AGENTS.md`, command help, code comments, or focused subdirectory docs
-
-## Commands
-
-- `./scripts/check.sh` - Non-mutating validation entrypoint (always use this to validate)
-- `./scripts/fix.sh` - Format, auto-fix lint, and normalize script permissions before re-running checks
-- `uv run mc --help` - Run CLI in dev
+- Keep only durable decisions that change future work. Update the narrowest
+  existing guide, consolidate duplicates and remove obsolete rules. Keep
+  session history out of the repo. Use Codex memories for cross-session context
+  and `.agents/skills/` for reusable workflows. Keep portable tool settings with
+  their owning module.
+- Update documentation when requested or when behavior invalidates it.
+  Describe current behavior only. Keep agent rules out of owner READMEs.
+- Preserve owner-written commands, tables, diagrams and structure. Ask before
+  deleting or reorganizing them unless requested. Keep setup, usage and
+  troubleshooting local to the relevant system. Include only necessary manual
+  prerequisites and useful examples. Avoid reminder scripts, duplicate inventories,
+  navigation blocks and section links. Use Mermaid for diagrams. Keep the
+  minimal manifest and deployment example useful to the owner.
+- Put spelling exceptions in `pyproject.toml` under `tool.typos`. Keep Markdown
+  free of inline spellchecker directives. Omit details that change no decision.

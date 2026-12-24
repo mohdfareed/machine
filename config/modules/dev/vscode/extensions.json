@@ -1,0 +1,58 @@
+[
+  // Appearance
+  "pkief.material-icon-theme", // Material Icon Theme
+  "zhuangtongfa.material-theme", // One Dark Pro
+
+  // Editor and navigation
+  "alefragnani.bookmarks", // Line bookmarks
+  "exodiusstudios.comment-anchors", // Comments highlighter
+  "usernamehw.errorlens", // Inline errors and warnings
+  "tekumara.typos-vscode", // Typos spell checker
+
+  // GitHub, containers and remote development
+  "ms-vscode-remote.vscode-remote-extensionpack", // SSH, WSL, containers, tunnels
+  "ms-vscode.remote-repositories", // Remote GitHub/Azure repos
+  "ms-azuretools.vscode-docker", // Docker
+  "github.vscode-github-actions", // GitHub Actions
+  "github.codespaces", // GitHub Codespaces
+
+  // --------------------------------------------------------------------------
+  // Language support
+  // --------------------------------------------------------------------------
+
+  // Markdown
+  "yzhang.markdown-all-in-one", // Markdown All in One
+  "bierner.markdown-mermaid", // Markdown Preview Mermaid Support
+
+  // Data and configuration
+  "tamasfe.even-better-toml", // TOML
+  "mechatroner.rainbow-csv", // CSV
+  "redhat.vscode-yaml", // YAML
+
+  // Python
+  "donjayamanne.python-extension-pack",
+  "ms-toolsai.jupyter", // Notebooks
+  "charliermarsh.ruff", // Ruff linting and formatting
+
+  // C#
+  "ms-dotnettools.csdevkit",
+  "adrianwilczynski.namespace", // namespaces auto-completion
+
+  // Shell
+  "ms-vscode.powershell", // PowerShell
+  "timonwong.shellcheck", // Unix shell
+
+  // Swift
+  "swiftlang.swift-vscode",
+  "sweetpad.sweetpad", // iOS development
+  "vadimcn.vscode-lldb", // debugging native code
+
+  // C/C++
+  "ms-vscode.cpptools-extension-pack",
+  "platformio.platformio-ide", // Embedded development
+
+  // Others
+  "golang.go", // Go
+  "geequlim.godot-tools", // GDScript
+  "sumneko.lua", // Lua
+]
