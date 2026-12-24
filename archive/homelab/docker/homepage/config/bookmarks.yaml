@@ -1,0 +1,8 @@
+---
+- Bookmarks:
+    - Tailscale Admin Console:
+        - icon: mdi-router-network
+          href: https://login.tailscale.com/admin
+    - Machine Repository:
+        - icon: mdi-source-repository
+          href: https://github.com/mohdfareed/machine
