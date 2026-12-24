@@ -1,0 +1,43 @@
+name: homelab-gateway
+
+# =============================================================================
+# MARK: Gateway
+# =============================================================================
+
+services:
+  homelab-gateway:
+    build:
+      context: .
+      pull: true
+    container_name: homelab-gateway
+    hostname: homelab-gateway
+    restart: unless-stopped
+    # Allow Tailscale's 25-second service withdrawal before daemon shutdown.
+    stop_grace_period: 30s
+    entrypoint: ["/bin/sh", "/config/start.sh"]
+    environment:
+      TAILNET_NAME: ${TAILNET_NAME:?}
+      TS_AUTHKEY: ${TS_DOCKER_AUTHKEY:?}
+      TS_AUTH_ONCE: "true"
+      TS_HOSTNAME: homelab-gateway
+      TS_EXTRA_ARGS: --advertise-tags=tag:homelab
+      TS_ACCEPT_DNS: "false"
+      TS_SERVE_CONFIG: /tmp/serve.json
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: "true"
+      TS_EXPERIMENTAL_SERVICE_AUTO_ADVERTISEMENT: "true"
+    volumes:
+      - homelab-gateway-state:/var/lib/tailscale
+
+networks:
+  default:
+    name: homelab
+    external: true
+
+# =============================================================================
+# MARK: Volumes
+# =============================================================================
+
+volumes:
+  homelab-gateway-state:
+    name: homelab_homelab-gateway-state

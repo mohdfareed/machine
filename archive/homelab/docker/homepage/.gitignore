@@ -1,0 +1,4 @@
+*.log
+
+kubernetes.yaml
+proxmox.yaml
