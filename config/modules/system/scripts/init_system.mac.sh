@@ -77,7 +77,6 @@ defaults write com.apple.finder _FXSortFoldersFirst -bool true
 
 # time machine excluded paths
 # NOTE: Requires full disk access.
-sudo /usr/bin/tmutil addexclusion -p \
-  "$HOME/Downloads" \
-  "$HOME/Library/Caches" \
-  "$HOME/Library/Containers/com.docker.docker/Data/vms" || true
+if ! sudo /usr/bin/tmutil addexclusion -p "$HOME/Downloads"; then
+    echo "Could not exclude Downloads from Time Machine. Check Full Disk Access." >&2
+fi

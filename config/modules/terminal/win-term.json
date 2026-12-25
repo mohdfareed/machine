@@ -66,11 +66,11 @@
         "name": "Command Prompt"
       },
       {
-        "commandline": "pwsh.exe -NoLogo -NoExit -Command \"ssh homelab\"",
+        "commandline": "pwsh.exe -NoLogo -NoExit -Command \"ssh homelab-docker\"",
         "guid": "{35b7b1c4-9680-4279-aaf3-a177fd826273}",
         "hidden": false,
         "icon": "\ue80f",
-        "name": "Homelab",
+        "name": "Homelab Docker",
         "startingDirectory": "%USERPROFILE%"
       },
       {

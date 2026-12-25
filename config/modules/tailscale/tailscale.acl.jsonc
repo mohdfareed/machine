@@ -2,7 +2,7 @@
 {
   // Define the tailnet access control policies.
   "grants": [
-    // ChatGPT can access its assigned devices through HTTPS and SSH.
+    // Devices tagged for ChatGPT can reach each other over HTTPS and SSH.
     {
       "src": ["tag:chatgpt"],
       "dst": ["tag:chatgpt"],

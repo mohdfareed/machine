@@ -46,9 +46,8 @@ def selected_env(tmp_path: Path, monkeypatch) -> dict[str, str]:
 
 def test_all_manifests_load(monkeypatch, selected_env) -> None:
     platforms = {
-        "pc": [Platform.WIN, Platform.WSL],
         "gleason": [Platform.WIN, Platform.WSL],
-        "homelab": [Platform.MAC],
+        "homelab": [Platform.WIN, Platform.WSL],
         "macbook": [Platform.MAC],
     }
     for machine_id in list_machines():

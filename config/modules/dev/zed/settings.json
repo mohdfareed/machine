@@ -204,7 +204,7 @@
       ],
     },
     {
-      "host": "pc",
+      "host": "homelab-docker",
       "args": [],
       "projects": [
         {
