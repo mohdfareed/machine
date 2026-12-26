@@ -15,6 +15,6 @@ and host aliases, see the [SSH client](../shell/README.md).
 2. Sync the change to every affected machine. Run `mc deploy ssh` on each
    to apply the shared list to the deploying user's `~/.ssh/authorized_keys`.
 
-Every machine using this list receives the same keys. For access to just one
-machine, use a separate account with its own authorized keys. Network access
+For access to just one machine, use a separate account with its own authorized
+keys. The shared list applies to every machine that deploys `ssh`. Network access
 through [Tailscale](../tailscale/README.md) alone does not grant a login.

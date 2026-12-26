@@ -14,6 +14,8 @@
   checks use the native loader without probing managers or saving a selection.
   Other commands retain checks needed for safe, idempotent execution. Avoid
   startup probes of privacy databases and redundant manager preflights.
+- Command docstrings appear in `mc --help`. Check the rendered command list
+  and affected subcommand help after editing them.
 - Only `deploy`, `upgrade` and `sync` accept `-n` / `--dry-run` after the command.
   Keep Git branch, commit, push and PR operations outside the CLI.
 

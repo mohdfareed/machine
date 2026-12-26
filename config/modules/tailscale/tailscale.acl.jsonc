@@ -1,31 +1,29 @@
 // Homelab tailnet policy sample; review before applying.
+// Examples: https://tailscale.com/docs/reference/examples/grants
 {
   // Define the tailnet access control policies.
   "grants": [
-    // Devices tagged for ChatGPT can reach each other over HTTPS and SSH.
-    {
-      "src": ["tag:chatgpt"],
-      "dst": ["tag:chatgpt"],
-      "ip": ["tcp:22", "tcp:443"],
-    },
     // Owner can access everything on the tailnet.
     {
       "src": ["autogroup:owner"],
       "dst": ["*"],
       "ip": ["*"],
     },
+
     // Shared users can access any port on devices shared with them.
-    {
-      "src": ["autogroup:shared"],
-      "dst": ["*"],
-      "ip": ["*"],
-    },
+    // {
+    //   "src": ["autogroup:shared"],
+    //   "dst": ["*"],
+    //   "ip": ["*"],
+    // },
+
     // Family members can use exit nodes.
     {
       "src": ["group:family"],
       "dst": ["autogroup:internet"],
       "ip": ["*"],
     },
+
     // Family members can access media Services.
     {
       "src": ["group:family"],
@@ -60,7 +58,6 @@
 
   // Define device and Service tags and who can assign them.
   "tagOwners": {
-    "tag:chatgpt": ["autogroup:admin"],
     "tag:homelab": ["autogroup:admin"],
     "tag:media": ["autogroup:admin"],
   },

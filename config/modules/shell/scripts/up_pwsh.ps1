@@ -2,8 +2,11 @@
 #Requires -Version 7.0
 $ErrorActionPreference = 'Stop'
 
-# Upgrade the interactive modules already installed for PowerShell 7.
+# Upgrade the interactive modules.
 Update-Module -Name PSFzf -Force
-Update-Module -Name PSCompletions -Force
 Update-Help -ErrorAction Continue
-psc update
+
+# Refresh CLI examples outside interactive completion.
+if (Get-Command tldr -CommandType Application -ErrorAction Ignore) {
+    tldr --update
+}

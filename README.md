@@ -51,11 +51,11 @@ On WSL2, `mc upgrade` updates both Homebrew and Ubuntu system packages.
 ## Usage
 
 ```powershell
-mc show          # Inspect the selected machine
+mc show          # List the selected machine's scripts, packages and files
 mc deploy -n     # Preview setup
 mc deploy        # Apply the selected machine's configuration
 mc deploy shell  # Apply only the shell module and its prerequisites
-mc upgrade       # Upgrade packages and run maintenance scripts
+mc upgrade       # Upgrade all managed packages and run maintenance scripts
 mc sync          # Sync main, submodules and the CLI
 ```
 

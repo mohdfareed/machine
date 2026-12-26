@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run all automated fixes, then verify and check."""
+"""Upgrade dependencies, fix source files and script permissions, then run checks."""
 
 import os
 import sys

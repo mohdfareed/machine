@@ -1,7 +1,7 @@
 [project]
 name = "machine"
 version = "1.4.1"
-description = "Machine setup CLI app."
+description = "Manage machine configurations, packages and setup scripts."
 readme = "README.md"
 
 # ═════════════════════════════════════════════════════════════════════════════
@@ -52,6 +52,11 @@ extend-exclude = ["archive"]
 
 [tool.ruff.lint]
 select = ["E", "W", "I", "UP", "RUF"]
+# Require public API documentation and catch empty or signature-only summaries.
+extend-select = ["D101", "D102", "D103", "D402", "D419"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D101", "D102", "D103"]
 
 [tool.pyright]
 exclude = [

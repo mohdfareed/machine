@@ -80,4 +80,3 @@ another agent or automate account enrollment. Windows uses built-in OpenSSH.
   variables listed in `README.md` to `build_env`.
   Redeploy after changes. Never snapshot inherited variables or load private
   dotenv files. Keep secrets in 1Password and the consuming application.
-- For homelab work, read `config/modules/homelab/AGENTS.md` before proceeding.

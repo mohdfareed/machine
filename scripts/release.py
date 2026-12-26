@@ -11,13 +11,15 @@ from checks._common import output, run
 
 
 class Bump(StrEnum):
+    """Version component to increment for a release."""
+
     PATCH = "patch"
     MINOR = "minor"
     MAJOR = "major"
 
 
 def main(bump: Bump, *, skip_check: bool = False):
-    # Validate environment and working directory.
+    """Bump the version, commit it on main and create an annotated local tag."""
     os.chdir(output("git", "rev-parse", "--show-toplevel"))
     if output("git", "branch", "--show-current") != "main":
         sys.exit("Switch to main before releasing.")
@@ -34,7 +36,7 @@ def main(bump: Bump, *, skip_check: bool = False):
     print(f"\n==> Preparing release {tag}...", flush=True)
     run("uv", "version", "--bump", bump.value, "--no-sync")
 
-    # Update dependencies and run release checks.
+    # Use the locked dependencies to check the release before committing it.
     if not skip_check:
         run("uv", "sync", "--dev", "--locked")
         checks = Path(__file__).resolve().with_name("check.py")

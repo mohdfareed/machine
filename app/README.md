@@ -16,11 +16,14 @@ historical configurations in `archive/`.
 
 ## Deploy
 
-To deploy a new release:
+1. Push the changes you want to release to `main`.
+2. Open the [Release workflow](https://github.com/mohdfareed/machine/actions/workflows/release.yml)
+   and select **Run workflow**.
+3. Choose `main` and the version increment (`patch`, `minor` or `major`),
+   then select **Run workflow**.
 
-1. Run and fix checks: `./scripts/fix.py`
-2. Run release script: `./scripts/release.py`
-3. Push release tag: `git push --atomic origin main v<version>`
+The workflow prepares the version commit and tag, runs checks on macOS and
+Windows, then publishes the commit, tag and GitHub release with generated notes.
 
 ## Install from a local checkout
 

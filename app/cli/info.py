@@ -1,4 +1,4 @@
-"""Inspect selected configuration without preparing execution."""
+"""Inspect and validate machine declarations for the current platform."""
 
 from typing import Annotated
 
@@ -79,7 +79,7 @@ def show(
         ),
     ] = None,
 ) -> None:
-    """Inspect machine configuration and deployment."""
+    """Show the scripts, packages and files selected for a machine."""
     if context.invoked_subcommand is not None:
         return
 

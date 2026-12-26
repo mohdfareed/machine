@@ -38,7 +38,7 @@ foreach ($brew in @(
 Remove-Variable brew -ErrorAction SilentlyContinue
 
 # Load completions.
-. (Join-Path $ConfigHome "completions.ps1")
+. (Join-Path $ConfigHome "completions/picker/setup.ps1")
 
 # Initialize starship prompt (150ms).
 Invoke-Expression (&starship init powershell)

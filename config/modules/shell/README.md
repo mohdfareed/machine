@@ -44,10 +44,14 @@ optional profile.
 
 ## Shortcuts
 
-| Keys   | Action                                               |
-| ------ | ---------------------------------------------------- |
-| Tab    | Open the inline completion menu, then type to filter |
-| Ctrl+R | Search command history                               |
-| Ctrl+T | Pick files                                           |
-| Alt+C  | Change directories                                   |
-| Alt+A  | Search previous command arguments                    |
+| Keys      | Action                                           |
+| --------- | ------------------------------------------------ |
+| Tab       | Complete a single match or search names and help |
+| Ctrl+/    | Toggle the detailed preview on the right         |
+| Ctrl+U/D  | Scroll the preview up or down half a page        |
+| PgUp/PgDn | Scroll the preview up or down a full page        |
+| Shift+Tab | Open PowerShell's built-in menu at the prompt    |
+| Ctrl+R    | Search command history                           |
+| Ctrl+T    | Pick files                                       |
+| Alt+C     | Change directories                               |
+| Alt+A     | Search previous command arguments                |

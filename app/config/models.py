@@ -49,7 +49,10 @@ class _PlatformScoped(BaseModel):
     platforms: list[Platform] | None = None
 
     def applies_to(self, platform: Platform) -> bool:
-        """An omitted list matches every platform. An empty list matches none."""
+        """Check whether the declaration applies to this platform or its family.
+
+        An omitted list matches every platform. An empty list matches none.
+        """
         return self.platforms is None or any(platform.is_a(target) for target in self.platforms)
 
 

@@ -10,8 +10,7 @@ module = Module(
         # powershell
         FileMapping(source="pwsh/profile.ps1", target=_pwsh_base / "profile.ps1"),
         FileMapping(source="pwsh/aliases.ps1", target=_pwsh_base / "aliases.ps1"),
-        FileMapping(source="pwsh/completions.ps1", target=_pwsh_base / "completions.ps1"),
-        FileMapping(source="pwsh/completion-help.ps1", target=_pwsh_base / "completion-help.ps1"),
+        FileMapping(source="pwsh/completions", target=_pwsh_base / "completions" / "picker"),
         # prompt
         FileMapping(source="starship.toml", target="~/.config/starship.toml"),
         # ssh client
@@ -39,6 +38,7 @@ module = Module(
         # shell
         Package(brew="powershell", scoop="pwsh"),
         Package(brew="carapace", scoop="extras/carapace-bin"),  # command completions
+        Package(brew="tealdeer", scoop="tealdeer"),  # offline examples for Tab
         Package(brew="starship", winget="Starship.Starship"),  # prompt theme
         # files
         Package(brew="micro", winget="zyedidia.micro"),  # text editor

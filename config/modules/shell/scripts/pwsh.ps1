@@ -10,8 +10,8 @@ if ($PSVersionTable.PSVersion.Major -lt 7) {
 # Install mc completion.
 Write-Output "Installing mc completion..."
 $ConfigHome = Split-Path -Parent $PROFILE.CurrentUserAllHosts
-New-Item -ItemType Directory -Force "$ConfigHome/Completions" | Out-Null
-mc --show-completion > "$ConfigHome/Completions/mc.ps1"
+New-Item -ItemType Directory -Force "$ConfigHome/completions" | Out-Null
+mc --show-completion > "$ConfigHome/completions/mc.ps1"
 
 # Add Carapace bridge to brew zsh completion.
 if (-not $IsWindows) {
@@ -34,8 +34,17 @@ if ($LASTEXITCODE -ne 0) {
 
 Write-Output "Installing interactive shell modules..."
 Install-Module -Name PSFzf -Scope CurrentUser -Repository PSGallery -Force
-Install-Module -Name PSCompletions -Scope CurrentUser -Repository PSGallery -Force
 
-Write-Output "Configuring fuzzy finder..."
-psc config menu filter_mode subsequence
-psc config menu show_mode inline-follow
+# Parameter descriptions are optional when help downloads are unavailable.
+Write-Output "Installing PowerShell help..."
+$helpModules = @(
+    'Microsoft.PowerShell.Core'
+    'Microsoft.PowerShell.Management'
+    'Microsoft.PowerShell.Utility'
+)
+Update-Help -Scope CurrentUser -Module $helpModules -UICulture en-US -ErrorAction Continue
+
+# Populate the offline example cache.
+if (Get-Command tldr -CommandType Application -ErrorAction Ignore) {
+    tldr --update
+}

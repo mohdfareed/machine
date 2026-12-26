@@ -30,7 +30,7 @@ def upgrade(
         bool, typer.Option("-n", "--dry-run", help="Preview changes without applying them.")
     ] = False,
 ) -> None:
-    """Upgrade configured managers and run custom maintenance."""
+    """Upgrade all managed packages and run selected maintenance tasks."""
     if dry_run:
         reporting.heading("Dry run: no changes will be made.")
 

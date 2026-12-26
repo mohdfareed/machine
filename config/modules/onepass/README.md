@@ -16,9 +16,8 @@ Leave **Integrate with 1Password SDKs** and **Provision OpenShell providers**
 off unless another tool needs them. Activity recording, key name display,
 approval duration and the terminal for SSH URLs are personal preferences.
 
-Setup runs `op signin`. To check access in another terminal, run `op signin`,
-approve the desktop prompt if requested, then run `op whoami` in that same
-terminal. Service accounts use their own tokens.
+To verify CLI access, run `op whoami`. If prompted to sign in, run
+`op signin`, approve the desktop prompt and retry in the same terminal.
 
 On Windows, setup disables the built-in OpenSSH agent so 1Password can use
 its socket. Git in WSL uses Windows SSH and the Windows desktop app.

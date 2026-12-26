@@ -16,7 +16,7 @@ def run(*command: str) -> None:
 
 
 def output(*args):
-    """Run from the repository root and return the output as a string."""
+    """Run a command in the current directory and return its trimmed output."""
     return subprocess.check_output(args, text=True).strip()
 
 

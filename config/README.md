@@ -2,13 +2,13 @@
 
 Use a machine manifest for host-specific choices and a module for shared setup.
 Full deployments automatically include the [system baseline](system/system.py).
+
 Use `mc deploy system` for the baseline and its prerequisites alone.
 Targeted deployments such as `mc deploy docker` skip the baseline unless
 you include it explicitly with `mc deploy system docker`.
 
-On Windows, `system` sets up WSL. Docker checks for it before installation.
-`./scripts/check.py` validates all machines on the current platform.
-Paths below are relative to the repository root.
+Run the [repository checks](../app/README.md) to validate all machines on the
+current platform. Paths below are relative to the repository root.
 
 ## Add a machine
 

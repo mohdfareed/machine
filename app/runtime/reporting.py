@@ -20,7 +20,7 @@ _err_console = Console(stderr=True)
 
 
 def heading(message: str) -> None:
-    """Start a human-readable section without fixed-width decoration."""
+    """Print a heading that separates sections of CLI output."""
     detail("")
     _print(message, prefix=" ", style="bold blue")
 

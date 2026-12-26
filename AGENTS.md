@@ -80,6 +80,13 @@ directly. If the checkout is missing, report the gap before any host action.
   their owning module.
 - Update documentation when requested or when behavior invalidates it.
   Describe current behavior only. Keep agent rules out of owner READMEs.
+- Before handing off a change, read each affected function and guide without
+  the diff. Check that the summary describes the whole operation, its result
+  and any consequential side effects. Put the reason for an exception beside
+  the branch that needs it. Drop remarks that only explain the latest edit.
+- Trace documented commands through their entry points. Verify required
+  arguments, defaults, scope and side effects against the code. Use help or
+  a disposable example when running the real command would change user data.
 - Preserve owner-written commands, tables, diagrams and structure. Ask before
   deleting or reorganizing them unless requested. Keep setup, usage and
   troubleshooting local to the relevant system. Include only necessary manual

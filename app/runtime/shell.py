@@ -29,7 +29,10 @@ def run(
     check: bool = False,
     powershell: bool = False,
 ) -> subprocess.CompletedProcess[bytes] | None:
-    """Run or preview a command; powershell lists contain a script path and its arguments."""
+    """Run a command in the prepared host environment or preview it and return None.
+
+    With powershell=True, pass the script path followed by its arguments as a list.
+    """
     if powershell:
         if isinstance(cmd, str):
             raise ValueError("PowerShell file execution requires an argument list")

@@ -45,7 +45,7 @@ def deploy(
         bool, typer.Option("-n", "--dry-run", help="Preview changes without applying them.")
     ] = False,
 ) -> None:
-    """Deploy configs, install packages, and run scripts."""
+    """Link configuration files, install missing packages and run setup scripts."""
     if dry_run:
         reporting.detail("Dry run: no changes will be made.")
 
