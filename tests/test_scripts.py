@@ -21,6 +21,29 @@ def test_script_selection_excludes_shell_on_windows(monkeypatch, platform):
     assert machine_loader._resolve_scripts(scripts) == expected
 
 
+def test_scripts_receive_checkout_helper_directory(tmp_path, monkeypatch):
+    root = tmp_path / "machine checkout"
+    monkeypatch.setattr(machine_env, "ROOT", root)
+    monkeypatch.setenv("MC_SCRIPTS", "stale")
+    helpers = root / "config/scripts"
+    helpers.mkdir(parents=True)
+    (helpers / "helper.py").write_text(
+        "from pathlib import Path\nPath(__file__).with_name('result').touch()\n"
+    )
+    script = tmp_path / "setup.py"
+    script.write_text(
+        "import os, runpy\n"
+        "from pathlib import Path\n"
+        "runpy.run_path(str(Path(os.environ['MC_SCRIPTS']) / 'helper.py'))\n"
+    )
+    environment = machine_env.build_env("test", {})
+    # The runner must forward the prepared environment without rebuilding paths.
+    monkeypatch.setattr(machine_env, "ROOT", tmp_path / "other checkout")
+    machine_scripts.run_scripts([script], env=environment, dry_run=False)
+    assert (helpers / "result").is_file()
+    assert environment["MC_SCRIPTS"] == str(helpers)
+
+
 def test_scripts_preserve_order_and_stop_on_first_failure(tmp_path: Path) -> None:
     marker = tmp_path / "runs.txt"
     scripts = [tmp_path / name for name in ("setup.py", "init_failed.py", "last.py")]

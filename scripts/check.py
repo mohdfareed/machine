@@ -9,6 +9,9 @@ from checks._common import run
 print("==> Checking scripts...", flush=True)
 run(sys.executable, str(Path(__file__).with_name("checks") / "scripts.py"))
 
+print("\n==> Validating machine configurations...", flush=True)
+run("uv", "run", "--no-sync", "python", "-m", "scripts.checks.machines")
+
 print("\n==> Checking code...", flush=True)
 run(sys.executable, str(Path(__file__).with_name("checks") / "code.py"))
 

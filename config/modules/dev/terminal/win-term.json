@@ -66,26 +66,20 @@
         "name": "Command Prompt"
       },
       {
-        "commandline": "pwsh.exe -NoLogo -NoExit -Command \"ssh homelab-docker\"",
+        "commandline": "ssh.exe homelab",
+        "guid": "{01a2af3d-e776-77e4-a4a2-a2852dd4eccf}",
+        "name": "Homelab"
+      },
+      {
+        "commandline": "ssh.exe homelab-server",
         "guid": "{35b7b1c4-9680-4279-aaf3-a177fd826273}",
-        "hidden": false,
-        "icon": "\ue80f",
-        "name": "Homelab Docker",
-        "startingDirectory": "%USERPROFILE%"
+        "name": "Homelab Server"
       },
       {
         "commandline": "pwsh.exe -NoLogo",
         "guid": "{9bdd1377-33cf-4e83-a2f1-7010443e7e0b}",
-        "hidden": false,
         "name": "GEMS Machine",
         "startingDirectory": "%USERPROFILE%\\Dev\\GEMS\\Gems.Machine"
-      },
-      {
-        "commandline": "pwsh.exe -NoLogo",
-        "guid": "{d32ec650-0820-414c-93b7-4caca9509156}",
-        "hidden": false,
-        "name": "GEMS Core",
-        "startingDirectory": "%USERPROFILE%\\Dev\\GEMS\\Gems.Core"
       }
     ]
   },

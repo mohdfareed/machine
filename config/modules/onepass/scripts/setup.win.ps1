@@ -28,8 +28,4 @@ if ($Admin) {
 }
 
 # Elevate only the service change; deployment keeps the invoking user's context.
-$powershell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-gsudo --direct $powershell -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath -Admin
-if ($LASTEXITCODE -ne 0) {
-    throw 'Windows SSH agent setup failed. Rerun mc deploy and approve the service-change elevation.'
-}
+& "$env:MC_SCRIPTS/elevate.ps1" -Script $PSCommandPath -Shell WindowsPowerShell

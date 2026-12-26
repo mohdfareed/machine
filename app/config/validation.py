@@ -1,14 +1,6 @@
-"""Explicit configuration and read-only host checks."""
+"""Validate package declarations and resolved configuration inputs."""
 
-from app.config.models import Configuration, Package, PkgManager
-from app.runtime.shell import find_executable
-
-
-def validate_managers(managers: list[PkgManager], *, env: dict[str, str]) -> None:
-    """Require every supplied manager to be available in the selected environment."""
-    for manager in managers:
-        if not find_executable(manager, env=env):
-            raise FileNotFoundError(f"{manager} must already be installed and available on PATH")
+from app.config.models import Configuration, Package
 
 
 def validate_package(package: Package) -> None:
@@ -29,7 +21,7 @@ def validate_package(package: Package) -> None:
 
 
 def validate_configuration(configuration: Configuration) -> None:
-    """Check resolved inputs, not live manager readiness."""
+    """Check resolved packages, file sources and scripts."""
     for package in configuration.packages:
         if package.selected_source is None and not package.name:
             raise ValueError("Command-backed packages require a name")

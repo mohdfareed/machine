@@ -43,17 +43,22 @@ type PackageSource = Literal["brew", "cask", "winget", "scoop", "mas"]
 # ═════════════════════════════════════════════════════════════════════════════
 
 
-class FileMapping(BaseModel):
+class _PlatformScoped(BaseModel):
+    """Restrict a declaration to selected platforms or platform families."""
+
+    platforms: list[Platform] | None = None
+
+    def applies_to(self, platform: Platform) -> bool:
+        """An omitted list matches every platform. An empty list matches none."""
+        return self.platforms is None or any(platform.is_a(target) for target in self.platforms)
+
+
+class FileMapping(_PlatformScoped):
     """A config file or directory to symlink."""
 
     source: Path
     target: Path
     mode: int | None = None
-    platforms: list[Platform] | None = None
-
-    def applies_to(self, platform: Platform) -> bool:
-        """Return True when this file mapping should be considered on *platform*."""
-        return self.platforms is None or any(platform.is_a(target) for target in self.platforms)
 
     # Let editors accept the same path inputs that Pydantic already converts.
     if TYPE_CHECKING:
@@ -68,14 +73,13 @@ class FileMapping(BaseModel):
         ) -> None: ...
 
 
-class Package(BaseModel):
+class Package(_PlatformScoped):
     """A package with optional per-manager install names."""
 
     _selected_source: PackageSource | None = PrivateAttr(default=None)
     model_config = ConfigDict(extra="forbid")
 
     name: str = ""
-    platforms: list[Platform] | None = None
     cmd: str | None = None
     up_cmd: str | Literal[True] | None = None
 
@@ -112,12 +116,8 @@ class Package(BaseModel):
         }
         return {source: value for source, value in values.items() if value is not None}
 
-    def applies_to(self, platform: Platform) -> bool:
-        """Return True when this package should be considered on *platform*."""
-        return self.platforms is None or any(platform.is_a(target) for target in self.platforms)
 
-
-class Module(BaseModel):
+class Module(_PlatformScoped):
     """A composable unit of configuration."""
 
     model_config = ConfigDict(arbitrary_types_allowed=True, extra="forbid")

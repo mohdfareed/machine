@@ -9,7 +9,7 @@ from app.config import loader as machine_loader
 from app.config import models
 from app.config.discovery import list_machines, list_modules
 from app.config.loader import load_machine
-from app.config.models import FileMapping, Package, PkgManager, Platform
+from app.config.models import FileMapping, Module, Package, PkgManager, Platform
 from app.runtime import env as machine_env
 
 
@@ -243,6 +243,124 @@ manifest = Machine(modules=[server, client])
     assert filtered.packages == manifest.packages
 
 
+def test_system_and_machine_inputs_follow_deployment_scope(monkeypatch, tmp_path, selected_env):
+    monkeypatch.setattr(machine_env, "ROOT", tmp_path)
+    monkeypatch.setattr(machine_env, "PLATFORM", Platform.WIN)
+    config = tmp_path / "config"
+    system = config / "system"
+    shared = config / "scripts"
+    base = config / "modules/base"
+    tool = config / "modules/tool"
+    machine = config / "machines/test"
+    for directory in (system, shared, base, tool, machine):
+        directory.mkdir(parents=True)
+    (config / "__init__.py").touch()
+    (tool.parent / "__init__.py").touch()
+    (machine / "machine.py").write_text(
+        f"from {models.__name__} import Machine\n"
+        "from config.modules import tool\n"
+        "manifest = Machine(modules=[tool])\n"
+    )
+
+    # The shared directory is never scanned for unrelated setup.
+    (shared / "init_feature.win.ps1").touch()
+    (shared / "unused.py").touch()
+    for owner in (base, system, tool, machine):
+        (owner / "scripts").mkdir()
+        (owner / "scripts/init_local.py").touch()
+    (base / "module.py").write_text(f"from {models.__name__} import Module\nmodule = Module()\n")
+    (system / "system.py").write_text(
+        f"from {models.__name__} import Module, Package\n"
+        "from config.modules import base\n"
+        "module = Module(depends=[base], packages=[Package(winget='Base')])\n"
+    )
+    (tool / "module.py").write_text(
+        f"from {models.__name__} import Module\n"
+        "from config.modules import base\n"
+        "module = Module(depends=[base])\n"
+    )
+
+    # A dependency shared with the baseline runs once, before both consumers.
+    full = load_machine("test", validate=True)
+    assert full.modules == ["base", "system", "tool"]
+    assert [package.name for package in full.packages] == ["Base"]
+    assert full.scripts == [
+        owner / "scripts/init_local.py" for owner in (base, system, tool, machine)
+    ]
+
+    assert "system" in list_modules()
+    baseline = load_machine("test", ["system"], validate=True)
+    assert baseline.modules == ["base", "system"]
+    assert baseline.scripts == full.scripts[:2]
+    assert baseline.packages == full.packages
+
+    combined = load_machine("test", ["tool", "system", "system"], validate=True)
+    assert combined.modules == full.modules
+    assert combined.scripts == full.scripts[:-1]
+
+    # A broken baseline must not prevent an isolated module deployment.
+    (system / "system.py").write_text("raise AssertionError('unexpected baseline')\n")
+    filtered = load_machine("test", ["tool"], validate=True)
+    assert not filtered.packages
+    assert filtered.scripts == [base / "scripts/init_local.py", tool / "scripts/init_local.py"]
+
+    (system / "system.py").unlink()
+    with pytest.raises(FileNotFoundError, match="No module or group"):
+        load_machine("test", ["system"])
+
+
+def test_module_platforms_prune_dependencies_before_filtering(monkeypatch, tmp_path, selected_env):
+    monkeypatch.setattr(machine_env, "ROOT", tmp_path)
+    config = tmp_path / "config"
+    modules = config / "modules"
+    modules.mkdir(parents=True)
+    (config / "__init__.py").touch()
+    (modules / "__init__.py").touch()
+
+    # The desktop branch is selected both directly and through a group.
+    declarations = {
+        "driver": "Module()",
+        "tools/desktop": "Module(platforms=[Platform.WIN], depends=[driver])",
+        "tools/common": "Module()",
+        "optional": "Module(platforms=[])",
+        "client": "Module(depends=[tools, optional])",
+    }
+    for name, declaration in declarations.items():
+        directory = modules / name
+        directory.mkdir(parents=True)
+        (directory / "module.py").write_text(
+            f"from {models.__name__} import Module, Platform\n"
+            "from config.modules import driver, optional, tools\n"
+            f"module = {declaration}\n"
+        )
+    scripts = modules / "tools/desktop/scripts"
+    scripts.mkdir()
+    setup = scripts / "setup.py"
+    setup.touch()
+    machine = config / "machines/test"
+    machine.mkdir(parents=True)
+    (machine / "machine.py").write_text(
+        f"from {models.__name__} import Machine\n"
+        "from config.modules import client\n"
+        "from config.modules.tools import desktop\n"
+        "manifest = Machine(modules=[client, desktop])\n"
+    )
+
+    monkeypatch.setattr(machine_env, "PLATFORM", Platform.WSL)
+    for selection in (None, ["client"]):
+        resolved = load_machine("test", selection, validate=True)
+        assert resolved.modules == ["tools.common", "client"]
+        assert not resolved.scripts
+    assert load_machine("test", ["tools"]).modules == ["tools.common"]
+    with pytest.raises(FileNotFoundError, match=r"tools\.desktop"):
+        load_machine("test", ["tools.desktop"])
+
+    monkeypatch.setattr(machine_env, "PLATFORM", Platform.WIN)
+    resolved = load_machine("test", ["client"], validate=True)
+    assert resolved.modules == ["tools.common", "driver", "tools.desktop", "client"]
+    assert resolved.scripts == [setup]
+
+
 @pytest.mark.parametrize("explicit", [False, True], ids=["module-override", "explicit-mapping"])
 def test_manifest_override_preserves_metadata(
     monkeypatch, tmp_path: Path, explicit, selected_env
@@ -312,12 +430,15 @@ def test_platform_matching_is_directional_and_shared(monkeypatch, tmp_path: Path
             assert platform.is_a(target) == (target in matches)
             file = FileMapping(source=Path("source"), target=Path("target"), platforms=[target])
             package = Package(name="example", brew="example", platforms=[target])
+            assert Module(platforms=[target]).applies_to(platform) == (target in matches)
             assert file.applies_to(platform) == (target in matches)
             assert package.applies_to(platform) == (target in matches)
             tag = {Platform.MAC: "mac", Platform.WIN: "win"}.get(target, target.value)
             script = tmp_path / f"setup.{tag}.py"
             script.write_text("pass\n")
             assert bool(machine_loader._resolve_scripts([script])) == (target in matches)
+        assert Module().applies_to(platform)
+        assert not Module(platforms=[]).applies_to(platform)
         assert FileMapping(source=Path("source"), target=Path("target")).applies_to(platform)
         assert not FileMapping(
             source=Path("source"), target=Path("target"), platforms=[]

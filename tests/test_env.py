@@ -51,6 +51,7 @@ def test_build_env_uses_literal_declarations_without_saving_or_inheriting(tmp_pa
         "LITERAL": "$DEV/bin",
         "MC_ID": "wrong",
         "MC_HOME": "wrong",
+        "MC_SCRIPTS": "wrong",
     }
     original = values.copy()
 
@@ -60,6 +61,7 @@ def test_build_env_uses_literal_declarations_without_saving_or_inheriting(tmp_pa
     assert result["LITERAL"] == "$DEV/bin"
     assert result["MC_ID"] == "test"
     assert result["MC_HOME"] == str(env.ROOT)
+    assert result["MC_SCRIPTS"] == str(env.ROOT / "config" / "scripts")
     assert "CALLER_SECRET" not in result
     assert values == original
     assert not directory.exists()

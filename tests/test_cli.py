@@ -9,8 +9,8 @@ import pytest
 import typer
 from app import cli
 from app.cli import deploy, entry, info, sync, upgrade
-from app.config import models, validation
-from app.config.models import PkgManager, Platform
+from app.config import models
+from app.config.models import Platform
 from app.runtime import env
 from typer.testing import CliRunner
 
@@ -331,8 +331,8 @@ def test_sync_dry_run_does_not_fetch(sync_repos):
     assert not (checkout / ".git" / "FETCH_HEAD").exists()
 
 
-def test_validate_checks_configuration_and_managers_without_deployment(tmp_path, monkeypatch):
-    managers = [PkgManager.WINGET, PkgManager.SCOOP]
+def test_validate_checks_configuration_without_installed_managers(tmp_path, monkeypatch):
+    monkeypatch.setenv("PATH", "")
     machine = tmp_path / "config" / "machines" / "test"
     machine.mkdir(parents=True)
     declaration = machine / "machine.py"
@@ -343,29 +343,16 @@ def test_validate_checks_configuration_and_managers_without_deployment(tmp_path,
     monkeypatch.setattr(
         info.reporting, "prompt", lambda *a, **kw: pytest.fail("validation prompted")
     )
-    checked = []
-
-    def find_executable(name, *, env):
-        assert env["MC_ID"] == "test"
-        checked.append(name)
-        return name
-
-    monkeypatch.setattr(validation, "find_executable", find_executable)
     runner = CliRunner()
     app = entry._create_app()
     assert runner.invoke(app, ["validate"]).exit_code != 0
     assert runner.invoke(app, ["validate", "-m", "test"]).exit_code == 0
-    assert checked == managers
     assert not (tmp_path / "state").exists()
 
     (tmp_path / "state").mkdir()
     (tmp_path / "state" / "machine").write_text("test\n")
     assert runner.invoke(app, ["validate"]).exit_code == 0
-    monkeypatch.setattr(
-        validation, "find_executable", lambda name, **kw: None if name == managers[-1] else name
-    )
-    result = runner.invoke(app, ["validate"])
-    assert isinstance(result.exception, FileNotFoundError)
+
     declaration.write_text(
         f"from {models.__name__} import Machine, Package\n"
         "manifest = Machine(packages=[Package()])\n"

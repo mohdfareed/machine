@@ -23,12 +23,6 @@ fi
 # enable hush login
 [ -f "$HOME/.hushlogin" ] || touch "$HOME/.hushlogin"
 
-echo "enabling auto-restart on power failure..."
-sudo pmset -a autorestart 1
-
-echo "enabling wake on LAN..."
-sudo pmset -a womp 1
-
 # ═════════════════════════════════════════════════════════════════════════════
 # MARK: System Defaults
 # ═════════════════════════════════════════════════════════════════════════════
@@ -74,9 +68,3 @@ defaults write com.apple.dock autohide -bool true
 defaults write com.apple.finder FXPreferredViewStyle -string "Nlsv"
 # Finder: sort folders first
 defaults write com.apple.finder _FXSortFoldersFirst -bool true
-
-# time machine excluded paths
-# NOTE: Requires full disk access.
-if ! sudo /usr/bin/tmutil addexclusion -p "$HOME/Downloads"; then
-    echo "Could not exclude Downloads from Time Machine. Check Full Disk Access." >&2
-fi

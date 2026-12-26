@@ -38,6 +38,4 @@ if (-not (Test-Path -LiteralPath $DefaultShell -PathType Leaf)) {
 }
 
 # Resolve the user's launcher before UAC; an alternate admin may have a different home.
-gsudo --direct (Get-Process -Id $PID).Path -NoProfile -ExecutionPolicy Bypass `
-    -File $PSCommandPath -Admin -DefaultShell $DefaultShell
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+& "$env:MC_SCRIPTS/elevate.ps1" -Script $PSCommandPath -Arguments @('-DefaultShell', $DefaultShell)

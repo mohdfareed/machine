@@ -3,40 +3,22 @@
 from pathlib import Path
 
 from app.config.models import Machine, Package
-from config.modules import agents, dev, onepass, shell, system, tailscale, terminal
-
-_dev = Path.home() / "Developer"
+from config.modules import agents, dev, docker, onepass, tailscale
 
 manifest = Machine(
     env={
-        "DEV": _dev,
-        "DEV_BIN": _dev / "bin",
+        "MC_HOSTNAME": "mohd-macbook",
+        "DEV": Path.home() / "Developer",
+        "DEV_BIN": Path.home() / "Developer" / "bin",
         "ICLOUD": Path.home() / "Library" / "Mobile Documents" / "com~apple~CloudDocs",
         "GODOT": Path("/Applications/Godot_mono.app/Contents/MacOS/Godot"),
-        "MC_HOSTNAME": "mohd-macbook",
     },
-    modules=[
-        system,
-        shell,
-        onepass,
-        tailscale,
-        terminal,
-        agents,
-        dev,
-    ],
+    modules=[onepass, tailscale, agents, dev, docker],
     files=[],
     packages=[
-        # Development
-        Package(name="xcode", mas=497799835),
-        Package(cask="docker-desktop"),
-        Package(brew="gnu-time"),  # benchmarking/profiling
-        # Files
-        Package(brew="rsync"),  # file sync
-        Package(brew="7zip", winget="7zip.7zip"),  # archiving
-        Package(cask="macpacker"),  # archives
-        Package(cask="tablepro"),  # databases
         # Productivity
         Package(cask="craft"),
+        Package(cask="windows-app"),  # win remote desktop
         Package(name="keynote", mas=361285480),
         Package(name="numbers", mas=361304891),
         Package(name="pages", mas=361309726),
@@ -44,17 +26,8 @@ manifest = Machine(
         Package(cask="figma"),
         Package(cask="sf-symbols"),
         Package(cask="font-computer-modern"),
-        # System
-        Package(cask="windows-app"),  # win remote desktop
-        Package(name="unfold", mas=6760872758),  # quickLook plugin
-        Package(cask="swish"),  # trackpad gestures
-        Package(cask="vorssaint"),  # utilities
-        # Browser
-        Package(name="noir", mas=1592917505),  # web dark mode
-        Package(cask="adguard"),  # ad blocker
         # Media
         Package(cask="spotify"),  # music player
-        Package(cask="iina"),  # local media player
         Package(name="infuse", mas=1136220934),  # media player
     ],
 )

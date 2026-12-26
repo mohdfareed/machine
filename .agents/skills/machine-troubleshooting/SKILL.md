@@ -6,7 +6,7 @@ description: Diagnose drift between mc declarations and live machine behavior, i
 # Trace a machine discrepancy
 
 1. Identify the failing host, application and launch mode. Record the smallest
-   failing action. For homelab, read `config/machines/homelab/AGENTS.md` first.
+   failing action. For homelab, read `config/modules/homelab/AGENTS.md` first.
    No SSH or live changes before owner review and explicit deployment approval.
 2. Check `mc show home` and `mc show id` against the expected checkout and
    machine. Follow the declaration through its selected modules, dependencies,

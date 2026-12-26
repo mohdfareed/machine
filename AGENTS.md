@@ -27,7 +27,7 @@ For cross-cutting changes, follow both the declaration and implementation guides
 | CLI, resolution, deployment, runtime or app tests | `app/AGENTS.md` |
 | Modules, manifests, packages, files or setup scripts | `config/AGENTS.md` |
 | PowerShell, login shells or completions | `config/modules/shell/AGENTS.md` as well |
-| Homelab, including local review | `config/machines/homelab/AGENTS.md` in the separate submodule |
+| Homelab, including local review | `config/modules/homelab/AGENTS.md` in the separate submodule |
 
 Use `.agents/skills/machine-troubleshooting/SKILL.md` for live discrepancies
 and `.agents/skills/machine-deployment/SKILL.md` for deployment, upgrade or sync.
@@ -46,7 +46,7 @@ directly. If the checkout is missing, report the gap before any host action.
   Use named CI steps, native output and pytest artifacts.
 - Permanent tests cover `app/` business logic only. Use temporary mocked checks
   for configuration, manifests, setup and bootstrap. Use `mc validate -m ID`
-  for native configuration and manager checks. Verify Windows compatibility
+  for native configuration checks. Verify Windows compatibility
   for file, path and script changes. State which platforms actually ran.
 - Inspect equivalent cases and both staged and unstaged diffs. Verify the
   affected workflow, review the final diff and report unresolved cases.

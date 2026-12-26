@@ -7,7 +7,6 @@ import typer
 from app import cli
 from app.config.discovery import list_machines, list_modules
 from app.config.loader import load_machine
-from app.config.validation import validate_managers
 from app.runtime import env, reporting
 from app.runtime.env import get_current_machine
 
@@ -22,12 +21,11 @@ def validate(
         typer.Option("-m", "--machine", autocompletion=cli.complete_machines),
     ] = None,
 ) -> None:
-    """Check configuration, inputs, and manager availability without deploying."""
+    """Check the selected configuration and its inputs for this platform."""
     machine = cli.validate_machine(machine or get_current_machine())
     if machine is None:
         raise ValueError("No machine selected. Pass --machine to validate a configuration.")
-    configuration = load_machine(machine, validate=True)
-    validate_managers(configuration.pkg_managers, env=configuration.env)
+    load_machine(machine, validate=True)
     reporting.success(f"Configuration valid: {machine} ({env.PLATFORM})")
 
 

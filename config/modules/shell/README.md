@@ -1,4 +1,4 @@
-# PowerShell and GitHub
+# PowerShell, GitHub and SSH
 
 ## GitHub authentication
 
@@ -19,6 +19,19 @@ login and check the granted scopes before retrying.
 gh auth refresh --hostname github.com --scopes workflow
 gh auth status --hostname github.com
 ```
+
+## SSH client
+
+On Windows, `shell` installs the built-in OpenSSH Client if needed. Only the
+`ssh` module enables incoming connections.
+
+Put local host aliases in separate files under `~/.ssh/config.d/`. The managed
+`~/.ssh/config` includes every file there. Run `ssh -G HOST` to inspect the
+resolved settings without connecting.
+
+Ordinary SSH works with local keys. For keys stored in 1Password, enable the
+[SSH agent](../onepass/README.md). To accept connections on this machine,
+see [SSH server setup](../ssh/README.md).
 
 ## Machine-specific settings
 

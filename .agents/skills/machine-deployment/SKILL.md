@@ -12,7 +12,7 @@ native platform and requested change. Compare `mc show home` and `mc show id`
 with the intended checkout and manifest. Resolve discrepancies before applying
 anything. Do not infer authorization to deploy from an editing or preview request.
 
-If the target is homelab, read `config/machines/homelab/AGENTS.md` and its
+If the target is homelab, read `config/modules/homelab/AGENTS.md` and its
 deployment skill. Stop before SSH or live changes until the owner has reviewed
 the changes and explicitly approved deployment.
 
@@ -31,7 +31,7 @@ the changes and explicitly approved deployment.
 
 ## Apply and verify
 
-Use `mc validate -m ID` for native manifest and manager readiness checks.
+Use `mc validate -m ID` for native configuration checks. It skips manager probes.
 A missing manager can require setup during deploy. Distinguish this from
 invalid declarations. A preview cannot establish live readiness.
 

@@ -22,9 +22,12 @@ def list_scripts(directory: Path) -> list[Path]:
 
 
 def list_modules() -> list[str]:
-    """List available module names by scanning ``config/modules/``."""
+    """List the system baseline and available module names."""
     root = env.ROOT / "config" / "modules"
     names: list[str] = []
+    if (root.parent / "system" / "system.py").is_file():
+        names.append("system")
+
     for path in root.rglob("module.py"):
         parts = path.parent.relative_to(root).parts
 
@@ -36,6 +39,8 @@ def list_modules() -> list[str]:
         if any(not part.isidentifier() or iskeyword(part) for part in parts):
             raise ValueError(f"Module directory names must be Python identifiers: {path.parent}")
 
+        if parts[0] == "system":
+            raise ValueError(f"The system name is reserved for config/system: {path.parent}")
         names.append(".".join(parts))
     return sorted(names)
 

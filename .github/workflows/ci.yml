@@ -81,6 +81,10 @@ jobs:
         if: ${{ !cancelled() && steps.dependencies_setup.outcome == 'success' }}
         run: uv run --no-sync python scripts/checks/dependencies.py
 
+      - name: Validate machine configurations
+        if: ${{ !cancelled() && steps.dependencies_setup.outcome == 'success' }}
+        run: uv run --no-sync python -m scripts.checks.machines
+
       - name: Check code, tests, and spelling
         id: code
         if: ${{ !cancelled() && steps.dependencies_setup.outcome == 'success' }}

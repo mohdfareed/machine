@@ -1,5 +1,5 @@
 #!/usr/bin/env pwsh
-param([switch]$Admin, [string]$Hostname, [switch]$InstallWsl)
+param([switch]$Admin, [string]$Hostname)
 $ErrorActionPreference = 'Stop'
 
 if ($Admin) {
@@ -16,12 +16,6 @@ if ($Admin) {
         Rename-Computer -NewName $Hostname -Force
     }
 
-    # wsl
-    if ($InstallWsl) {
-        Write-Host "setting up wsl..."
-        wsl --install --no-launch
-        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    }
     return
 }
 
@@ -38,24 +32,11 @@ catch {
     }
 }
 
-# Resolve the selected hostname and inspect this user's WSL distributions before UAC.
+# Resolve the selected hostname before elevation.
 $Hostname = $env:MC_ID
 if ($env:MC_HOSTNAME) { $Hostname = $env:MC_HOSTNAME }
-try {
-    # Windows PowerShell 5 can turn redirected native stderr into an error record.
-    $ErrorActionPreference = 'Continue'
-    $distros = @(wsl -l -q 2>$null | ForEach-Object { $_.Trim() } | Where-Object { $_ })
-    $wslExitCode = $LASTEXITCODE
-}
-finally {
-    $ErrorActionPreference = 'Stop'
-}
-
 $arguments = @()
 if ($Hostname) { $arguments += @('-Hostname', $Hostname) }
-if ($wslExitCode -ne 0 -or $distros.Count -eq 0) { $arguments += '-InstallWsl' }
 
 # Elevate only machine settings; pass public selections explicitly across UAC.
-gsudo --direct (Get-Process -Id $PID).Path -NoProfile -ExecutionPolicy Bypass `
-    -File $PSCommandPath -Admin @arguments
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+& "$env:MC_SCRIPTS/elevate.ps1" -Script $PSCommandPath -Arguments $arguments

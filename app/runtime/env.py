@@ -95,7 +95,7 @@ def save_machine(machine_id: str, values: dict[str, str]) -> None:
 
 
 def build_env(machine_id: str, values: dict[str, str | Path]) -> dict[str, str]:
-    """Validate declared variables and normalize paths without expanding their content."""
+    """Combine literal machine declarations with the built-in mc variables."""
     env: dict[str, str] = {}
     for name, value in values.items():
         if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name):
@@ -105,9 +105,10 @@ def build_env(machine_id: str, values: dict[str, str | Path]) -> dict[str, str]:
             raise ValueError(f"Environment variable {name} contains a null character")
         env[name.upper() if is_windows else name] = str(value)
 
-    # The selected identity always overrides a declaration or inherited shell value.
+    # The selected machine and running checkout take precedence over caller values.
     env["MC_ID"] = machine_id
     env["MC_HOME"] = str(ROOT)
+    env["MC_SCRIPTS"] = str(ROOT / "config" / "scripts")
     return env
 
 

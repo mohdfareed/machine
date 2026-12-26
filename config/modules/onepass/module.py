@@ -6,6 +6,8 @@ from pathlib import Path
 from app.config.models import FileMapping, Module, Package, Platform
 from app.runtime.env import PLATFORM
 
+_desktop = [Platform.MAC, Platform.WIN]
+
 match PLATFORM:
     case Platform.MAC:
         _1pass_path = "~/.config/1Password/ssh"
@@ -23,30 +25,31 @@ match PLATFORM:
 module = Module(
     files=[
         FileMapping(
-            source="ssh/agent.toml",
-            target=Path(_1pass_path) / "agent.toml",
-            platforms=[] if PLATFORM == Platform.WSL else None,
-        ),
-        FileMapping(
             source=_git_config,
             target="~/.config/git/config.1pass",
         ),
         FileMapping(
+            source="ssh/agent.toml",
+            platforms=_desktop,
+            target=Path(_1pass_path) / "agent.toml",
+        ),
+        FileMapping(
             source=_ssh_config,
+            platforms=_desktop,
             target="~/.ssh/config.d/1password",
             mode=0o600,
-            # WSL's Git uses ssh.exe and the Windows user's SSH configuration.
-            platforms=[] if PLATFORM == Platform.WSL else None,
         ),
     ],
     packages=[
         Package(
             name="1password",
+            platforms=_desktop,
             cask="1password",
             winget="AgileBits.1Password",
         ),
         Package(
             name="1password-cli",
+            platforms=_desktop,
             # TODO: Return to latest stable once it supports 1Password Environments.
             cask="1password-cli@beta",
             winget="AgileBits.1Password.CLI",

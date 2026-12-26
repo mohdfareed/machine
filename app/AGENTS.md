@@ -10,8 +10,8 @@
 - Load declarations afresh. Cached folder imports must carry no resolved state.
   Follow `config/AGENTS.md` for selection, dependencies and script ordering.
 - With `validate=True` check package declarations before platform filtering and
-  resolved sources and scripts afterward. Only `mc validate` adds availability
-  checks for all fixed managers. It never prompts, installs or saves a selection.
+  resolved sources and scripts afterward. Both `mc validate` and repository
+  checks use the native loader without probing managers or saving a selection.
   Other commands retain checks needed for safe, idempotent execution. Avoid
   startup probes of privacy databases and redundant manager preflights.
 - Only `deploy`, `upgrade` and `sync` accept `-n` / `--dry-run` after the command.
@@ -39,7 +39,9 @@
 
 ## Runtime and execution
 
-- Derive `app.runtime.env.ROOT` from installed code. `MC_HOME` is bootstrap-only.
+- Derive `app.runtime.env.ROOT` from installed code. Only bootstrap uses an
+  inherited `MC_HOME` to choose the checkout. Define all built-in machine
+  variables together in `build_env` and pass its output to script runners.
   Read saved selection from the app config directory's `machine` file independently
   of inherited variables. Deployment writes public values to `env.mc.ps1` in the
   same directory used for profile mappings, with validated names and literal quoting.

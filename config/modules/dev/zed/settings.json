@@ -103,11 +103,12 @@
     "swift": true,
 
     // File formats
-    "html": true,
-    "ini": true,
-    "env": true,
-    "log": true,
+    "markdownlint": true,
     "mermaid": true,
+    "log": true,
+    "env": true,
+    "ini": true,
+    "html": true,
     "toml": true,
     "xml": true,
 
@@ -204,14 +205,14 @@
       ],
     },
     {
-      "host": "homelab-docker",
+      "host": "homelab-server",
       "args": [],
       "projects": [
         {
           "paths": ["~"],
         },
         {
-          "paths": ["~/.machine"],
+          "paths": ["~/homelab"],
         },
       ],
     },

@@ -2,9 +2,8 @@
 
 from pathlib import Path
 
-from app.config.models import Machine, Package, Platform
-from app.runtime.env import PLATFORM
-from config.modules import dev, shell, system, terminal
+from app.config.models import Machine, Package
+from config.modules import agents, dev
 
 manifest = Machine(
     env={
@@ -13,25 +12,9 @@ manifest = Machine(
         "GEMS_DEV": Path.home() / "Dev" / "GEMS",
         "MC_HOSTNAME": "mfareedrmt1",
     },
-    modules=(
-        [
-            system,
-            shell,
-            dev,
-        ]
-        if PLATFORM == Platform.WSL
-        else [
-            system,
-            shell,
-            terminal,
-            dev,
-        ]
-    ),
+    modules=[dev, agents],
     packages=[
         Package(name="vs-professional", winget="microsoft.visualstudio.professional"),
-        Package(name="power-toys", winget="microsoft.powertoys"),
-        Package(name="sys-internals", winget="microsoft.sysinternals.suite"),
-        Package(name="advanced-system-settings", winget="9N8MHTPHNGVV"),
         Package(name="craft-docs", winget="LukiLabs.Craft"),
     ],
 )

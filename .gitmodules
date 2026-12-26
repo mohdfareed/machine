@@ -1,4 +1,4 @@
 [submodule "config/machines/homelab"]
-	path = config/machines/homelab
+	path = config/modules/homelab
 	url = https://github.com/mohdfareed/homelab.git
 	branch = main

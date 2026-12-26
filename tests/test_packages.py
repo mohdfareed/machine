@@ -5,7 +5,6 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from app.config import validation
 from app.config.models import Package, PkgManager, Platform
 from app.deployment import managers as machine_managers
 from app.deployment import packages as machine_packages
@@ -358,28 +357,6 @@ def test_first_command_failure_stops_remaining_work(monkeypatch, commands, opera
             )
     assert caught.value is failure
     assert len(commands) == 1
-
-
-def test_preflight_checks_all_resolved_managers(monkeypatch):
-    selected_env = {"MC_ID": "test"}
-    checked = []
-
-    def find_executable(name, *, env):
-        assert env == selected_env
-        checked.append(name)
-        return name
-
-    monkeypatch.setattr(validation, "find_executable", find_executable)
-    validation.validate_managers(list(PkgManager), env=selected_env)
-    assert set(checked) == set(PkgManager)
-
-    monkeypatch.setattr(
-        validation,
-        "find_executable",
-        lambda name, **kwargs: None if name == PkgManager.MAS else name,
-    )
-    with pytest.raises(FileNotFoundError):
-        validation.validate_managers([PkgManager.BREW, PkgManager.MAS], env=selected_env)
 
 
 @pytest.mark.parametrize(
