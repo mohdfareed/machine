@@ -12,7 +12,7 @@ sib_script_url = (
 
 manifest = Machine(
     env={
-        "DEV": Path.home() / "Development",
+        "DEV": Path.home() / "Dev",
         "ICLOUD": Path.home() / "iCloudDrive",
     },
     modules=[onepass, docker, homelab, ssh, tailscale, agents, dev],

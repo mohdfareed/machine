@@ -1,41 +1,32 @@
 ---
 name: machine-deployment
-description: Plan, preview, apply or verify mc deploy, upgrade or sync on a selected machine. For homelab operations use the submodule's deployment skill.
+description: Preview, apply or verify mc deploy, upgrade or sync on a machine. For Ubuntu services follow the homelab deployment skill.
 ---
 
-# Apply machine changes
+# Operate mc
 
-## Establish scope
+Compare `mc show home` and `mc show id` with the intended checkout and
+machine. Confirm the native platform. A preview or source edit doesn't
+authorize applying changes. For the homelab, follow the review and approval
+rules in `config/modules/homelab/AGENTS.md` before host work.
 
-Read the root and relevant scoped AGENTS.md files. Identify the actual host,
-native platform and requested change. Compare `mc show home` and `mc show id`
-with the intended checkout and manifest. Resolve discrepancies before applying
-anything. Do not infer authorization to deploy from an editing or preview request.
+## Choose the scope
 
-If the target is homelab, read `config/modules/homelab/AGENTS.md` and its
-deployment skill. Stop before SSH or live changes until the owner has reviewed
-the changes and explicitly approved deployment.
+- **Deploy.** Inspect `mc show -m ID` and preview `mc deploy -m ID -n`.
+  Previews list even installed packages. Appending module names includes
+  their prerequisites and overrides but skips machine-only files, packages
+  and scripts. Applying even a filtered deploy saves the machine ID and
+  rewrites `env.mc.ps1` before setup completes.
+- **Upgrade.** Preview `mc upgrade -n` against the saved machine. Module names
+  limit custom maintenance only. If the request covers just one package,
+  don't use this command to upgrade everything managed on the host.
+- **Sync.** Preview `mc sync -n`. Check branch, staged and unstaged edits,
+  and submodule status. Sync integrates canonical main into the current
+  checkout and refreshes the installed CLI. It doesn't redeploy the machine.
+  On conflict, preserve edits and stashes. Report the affected checkout and
+  recovery state instead of forcing alignment.
 
-## Choose the operation
-
-- **Deploy** uses `mc show -m ID` to inspect and `mc deploy -m ID -n` to preview.
-  Append module names for a limited deploy. Dependencies and conventional overrides
-  are included, machine-only files, packages and scripts require a full deploy.
-  The preview lists even installed packages. Deployment saves the selection.
-- **Upgrade** uses `mc upgrade -n` with the saved machine. Module filters limit
-  custom maintenance only. Check the scope of manager-wide upgrades against
-  the request before running them.
-- **Sync** uses `mc sync -n`. Check staged and unstaged edits, branch and submodule
-  status. Preserve local work. On a failed merge or stash restoration, stop and
-  identify the recovery state. Never discard a stash or force submodule alignment.
-
-## Apply and verify
-
-Use `mc validate -m ID` for native configuration checks. It skips manager probes.
-A missing manager can require setup during deploy. Distinguish this from
-invalid declarations. A preview cannot establish live readiness.
-
-Run the chosen operation without `-n` only within authorization. Stop on failure.
-Verify affected targets, permissions, installed versions or CLI resolution against
-the requested outcome. Report what changed, what remains manual and what was
-only previewed.
+Apply the reviewed operation without `-n` only within the requested scope.
+Verify the affected links, versions or command resolution in the intended
+host environment. `mc validate -m ID` checks native declarations and sources,
+so it cannot confirm installed managers or a completed deployment.

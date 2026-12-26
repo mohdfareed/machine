@@ -18,6 +18,12 @@ boost enabled and skip manual overclocking, undervolting and PBO tuning.
 
 ## Windows host
 
+The full deployment runs this machine's [VM setup](scripts/init_homelab.win.ps1)
+and [AC power settings](scripts/system.win.ps1). Its
+[SSH configuration](ssh/homelab-server-local) connects directly to Ubuntu.
+Use `mc deploy homelab` to refresh just the management tools and their
+prerequisites.
+
 ```powershell
 mc validate -m homelab
 mc deploy -m homelab -n

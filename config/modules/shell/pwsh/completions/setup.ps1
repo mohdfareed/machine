@@ -103,12 +103,15 @@ Set-PSReadLineKeyHandler -Key Tab -BriefDescription 'Search completions and help
         $end = [Console]::CursorTop
         $promptRows = $end - $start + (Get-PSReadLineOption).ExtraPromptLineCount
 
-        # Use empty rows first. At the bottom, make room for six matches
-        # plus the search and separator rows. Leave scrolling to the terminal.
+        # Use the empty rows below the command even for a short match list,
+        # since the preview shares its height. If the prompt is near the
+        # bottom, make room for up to three matches plus search and separator.
+        # Three matches the built-in Shift+Tab behavior.
         $available = [Console]::WindowHeight - ($end - [Console]::WindowTop) - 1
-        $height = [Math]::Max(8, $available)
+        $minimum = [Math]::Min(3, $items.Count) + 2
+        $height = [Math]::Max($available, $minimum)
         $options = @(
-            "--height=~$height", '--no-mouse', '--layout=reverse', '--info=inline-right'
+            "--height=$height", '--no-mouse', '--layout=reverse', '--info=inline-right'
             '--prompt=', '--ghost=Ctrl+/  Toggle detailed help panel    Ctrl+U/D  Scroll'
 
             # Search the first two fields. The preview can still read the whole

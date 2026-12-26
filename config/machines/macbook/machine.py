@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from app.config.models import Machine, Package
-from config.modules import agents, dev, docker, onepass, tailscale
+from config.modules import agents, dev, docker, homelab, onepass, tailscale
 
 manifest = Machine(
     env={
@@ -13,7 +13,9 @@ manifest = Machine(
         "ICLOUD": Path.home() / "Library" / "Mobile Documents" / "com~apple~CloudDocs",
         "GODOT": Path("/Applications/Godot_mono.app/Contents/MacOS/Godot"),
     },
-    modules=[onepass, tailscale, agents, dev, docker],
+    # TODO: Add and test PC outage recovery under config/machines/macbook/homelab/
+    # using the shared Ubuntu server setup and a Restic restore.
+    modules=[onepass, tailscale, agents, dev, docker, homelab],
     files=[],
     packages=[
         Package(cask="windows-app"),  # win remote desktop

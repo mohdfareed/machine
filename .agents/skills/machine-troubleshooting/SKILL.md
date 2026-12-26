@@ -1,26 +1,23 @@
 ---
 name: machine-troubleshooting
-description: Diagnose drift between mc declarations and live machine behavior, including missing tools, stale dotfiles, shell startup and editor integration.
+description: Trace a stale mc checkout, missing deployed file or tool, or a difference between shell, editor and SSH behavior on a configured machine.
 ---
 
-# Trace a machine discrepancy
+# Locate the mismatch
 
-1. Identify the failing host, application and launch mode. Record the smallest
-   failing action. For homelab, read `config/modules/homelab/AGENTS.md` first.
-   No SSH or live changes before owner review and explicit deployment approval.
-2. Check `mc show home` and `mc show id` against the expected checkout and
-   machine. Follow the declaration through its selected modules, dependencies,
-   overrides and platform filters. Read the applicable AGENTS.md files.
-3. Compare the resolved target with live state. Inspect only relevant link
-   destinations, file modes, executable paths, versions or account settings.
-   Never dump an environment or secret-bearing logs. Distinguish a stale process
-   from a stale deployment.
-4. Isolate one variable at a time. For shell problems, compare a clean session
-   with the normal profile, account shell with terminal settings, and interactive
-   input with the editor's actual command. Preserve quoting and argument order.
-5. For an authorized fix, edit the source of truth. Prefer native settings.
-   Avoid patching generated files, changing unrelated defaults or adding a
-   permanent exception before reproducing the cause.
-6. Repeat the failing action and check adjacent behavior. Distinguish a passing
-   isolated command from a verified application session. Report evidence,
-   remaining uncertainty and any required restart.
+For homelab work, follow `config/modules/homelab/AGENTS.md` before any host access.
+Compare only the relevant values. Avoid environment dumps and secret-bearing logs.
+
+1. **Checkout.** Compare `mc show home` with the repository being edited and
+   `mc show id` with the intended manifest. These read the running installation
+   and saved selection. An existing shell may still have older `MC_HOME` and
+   `MC_ID` values.
+2. **Selection.** Use `mc show -m ID` on the affected platform. Check module
+   filters, prerequisites and machine overrides. A full manifest can include
+   files and scripts omitted by the last filtered deployment.
+3. **Target.** Resolve the actual link or executable in the failing process.
+   Linked files follow checkout edits. Generated files such as `env.mc.ps1`
+   need regeneration. Fix the declaration or generator and preserve local edits.
+4. **Session.** Compare a fresh session with the original launch path, including
+   profile loading and arguments. For editor and SSH issues, repeat the
+   original probe through that application after an authorized fix.
