@@ -2,10 +2,23 @@
 
 ## Desktop setup
 
-1. Sign in to the desktop app. Open **Settings → Developer**.
-2. Enable the **SSH Agent**, **Generate SSH config files with bookmarked hosts**
-   and **Integrate with 1Password CLI** in the developer settings.
-3. Restart 1Password. Run `op whoami` to check CLI access.
+Sign in to the desktop app and open **Settings → Developer**. Enable
+**Show 1Password Developer experience** to use the Developer tools.
+
+| Setting | When to enable it |
+| --- | --- |
+| Use the SSH Agent | Use SSH keys stored in 1Password. |
+| Advanced → Generate SSH config file with bookmarked hosts | Use [SSH Bookmarks](https://www.1password.dev/ssh/bookmarks). The managed SSH config includes `~/.ssh/1Password/config`. This stores bookmarked host URLs locally in plain text. |
+| Integrate with 1Password CLI | Use the [desktop app to authorize CLI commands](https://www.1password.dev/cli/app-integration). |
+| Integrate with MCP clients | Use the `1password-mcp` server configured in Zed. |
+
+Leave **Integrate with 1Password SDKs** and **Provision OpenShell providers**
+off unless another tool needs them. Activity recording, key name display,
+approval duration and the terminal for SSH URLs are personal preferences.
+
+Setup runs `op signin`. To check access in another terminal, run `op signin`,
+approve the desktop prompt if requested, then run `op whoami` in that same
+terminal. Service accounts use their own tokens.
 
 On Windows, setup disables the built-in OpenSSH agent so 1Password can use
 its socket. Git in WSL uses Windows SSH and the Windows desktop app.

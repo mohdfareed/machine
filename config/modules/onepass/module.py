@@ -53,5 +53,6 @@ module = Module(
             cask="1password-cli",
             winget="AgileBits.1Password.CLI",
         ),
+        Package(name="1password-for-safari", mas=1569813296),
     ],
 )

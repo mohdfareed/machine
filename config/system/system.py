@@ -14,6 +14,7 @@ module = Module(
         Package(name="UniGetUI", winget="Devolutions.UniGetUI"),
         # macOS
         Package(brew="gnu-time"),  # benchmarking/profiling
+        Package(name="wipr", mas=1662217862),  # ad blocker
         Package(name="unfold", mas=6760872758),  # quickLook plugin
         Package(cask="macpacker"),  # archives
         Package(cask="swish"),  # trackpad gestures

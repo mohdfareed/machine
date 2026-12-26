@@ -16,9 +16,9 @@ manifest = Machine(
     modules=[onepass, tailscale, agents, dev, docker],
     files=[],
     packages=[
+        Package(cask="windows-app"),  # win remote desktop
         # Productivity
         Package(cask="craft"),
-        Package(cask="windows-app"),  # win remote desktop
         Package(name="keynote", mas=361285480),
         Package(name="numbers", mas=361304891),
         Package(name="pages", mas=361309726),
