@@ -29,9 +29,14 @@
       "ip": ["tcp:443"],
     },
     {
-      "src": ["group:apps"],
+      "src": ["group:apps", "group:app-deployers"],
       "dst": ["svc:apps"],
       "ip": ["tcp:443"],
+    },
+    {
+      "src": ["group:app-deployers", "autogroup:owner"],
+      "dst": ["tag:homelab"],
+      "app": { "mohdfareed.github.io/cap/apps": [{ "deploy": true }] },
     },
     {
       "src": ["group:exit-nodes"],
@@ -63,15 +68,16 @@
 
   // Define user groups and their users.
   "groups": {
+    "group:exit-nodes": ["chroe4euqhs@gmail.com"],
     "group:files": [],
     "group:media": ["chroe4euqhs@gmail.com"],
     "group:apps": [],
-    "group:exit-nodes": ["chroe4euqhs@gmail.com"],
+    "group:app-deployers": [],
   },
 
   // Define device and Service tags and who can assign them.
   "tagOwners": {
-    "tag:homelab": ["autogroup:admin"],
+    "tag:homelab": [],
   },
 
   // Approve homelab hosts to publish homelab-tagged Services.
