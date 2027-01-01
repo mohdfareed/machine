@@ -17,18 +17,26 @@
     //   "ip": ["*"],
     // },
 
-    // Family members can use exit nodes.
+    // Define access rules for homelab groups and services.
     {
-      "src": ["group:family"],
+      "src": ["group:files"],
+      "dst": ["svc:files"],
+      "ip": ["tcp:445"],
+    },
+    {
+      "src": ["group:media"],
+      "dst": ["svc:plex", "svc:scryer", "svc:weaver"],
+      "ip": ["tcp:443"],
+    },
+    {
+      "src": ["group:apps"],
+      "dst": ["svc:apps"],
+      "ip": ["tcp:443"],
+    },
+    {
+      "src": ["group:exit-nodes"],
       "dst": ["autogroup:internet"],
       "ip": ["*"],
-    },
-
-    // Family members can access media Services.
-    {
-      "src": ["group:family"],
-      "dst": ["tag:media"],
-      "ip": ["tcp:443"],
     },
   ],
 
@@ -54,12 +62,16 @@
   // ],
 
   // Define user groups and their users.
-  "groups": { "group:family": ["chroe4euqhs@gmail.com"] },
+  "groups": {
+    "group:files": [],
+    "group:media": ["chroe4euqhs@gmail.com"],
+    "group:apps": [],
+    "group:exit-nodes": ["chroe4euqhs@gmail.com"],
+  },
 
   // Define device and Service tags and who can assign them.
   "tagOwners": {
     "tag:homelab": ["autogroup:admin"],
-    "tag:media": ["autogroup:admin"],
   },
 
   // Approve homelab hosts to publish homelab-tagged Services.

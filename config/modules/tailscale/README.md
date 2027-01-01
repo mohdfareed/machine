@@ -8,13 +8,17 @@ Windows setup enables unattended mode so access survives logout and reboot.
 
 ## Tailnet policy
 
-1. Compare [tailscale.acl.jsonc](tailscale.acl.jsonc) with the live
-   [access controls](https://login.tailscale.com/admin/acls). Check family
-   membership and [grant shared users only the ports they need](https://tailscale.com/docs/reference/examples/grants).
-2. Define tags in `tagOwners` before assigning them to devices, auth keys or
-   Services. Review `grants` for who can connect and on which ports.
-3. Apply the reviewed policy in the admin console. Deploying the client
-   does not update the tailnet policy.
+Compare [tailscale.acl.jsonc](tailscale.acl.jsonc) with the live
+[access controls](https://login.tailscale.com/admin/acls). Add each tailnet
+member to the groups they need. Memberships combine.
+
+- `group:files` allows SMB. File shares still require a login.
+- `group:media` allows Plex, Scryer and Weaver.
+- `group:apps` allows the private app catalog.
+- `group:exit-nodes` allows internet access through exit nodes.
+
+The owner retains full access. Apply the reviewed policy in the admin
+console. Deploying the client does not update the tailnet policy.
 
 ## Publish a Service
 
