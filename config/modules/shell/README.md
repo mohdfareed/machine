@@ -4,7 +4,10 @@
 
 The shell module installs GitHub CLI and configures HTTPS access to GitHub
 and Gist. Interactive deployments offer browser sign-in with the `workflow`
-scope for editing GitHub Actions.
+scope for editing GitHub Actions. Sign in once per user and environment,
+including WSL. Git uses the active GitHub CLI account for fetch and push,
+even for existing `git@github.com:` and `ssh://git@github.com/` remotes.
+SSH signing and connections to other hosts keep their own settings.
 
 If you skipped sign-in, run this once and approve the browser request.
 

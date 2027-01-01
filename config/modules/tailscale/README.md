@@ -14,9 +14,7 @@ member to the groups they need. Memberships combine.
 
 - `group:files` allows SMB. File shares still require a login.
 - `group:media` allows Plex, Scryer and Weaver.
-- `group:apps` allows catalog downloads.
-- `group:app-deployers`, tailnet admins and the owner can also deploy
-  any listed app from the catalog.
+- `group:apps` allows HTTPS to `svc:apps`.
 - `group:exit-nodes` allows internet access through exit nodes.
 
 The owner retains full access. Apply the reviewed policy in the admin

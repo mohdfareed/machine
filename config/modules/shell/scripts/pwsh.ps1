@@ -26,9 +26,11 @@ if (-not $IsWindows) {
 Write-Output "Signing in to GitHub..."
 gh auth status --active --hostname github.com *> $null
 if ($LASTEXITCODE -ne 0) {
-    gh auth login --web --git-protocol https --scopes workflow
+    gh auth login --hostname github.com --web --git-protocol https --scopes workflow
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
+gh config set git_protocol https --host github.com
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 # Install interactive modules.
 

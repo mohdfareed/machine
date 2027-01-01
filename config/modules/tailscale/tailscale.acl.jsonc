@@ -29,19 +29,21 @@
       "ip": ["tcp:443"],
     },
     {
-      "src": ["group:apps", "group:app-deployers"],
+      "src": ["group:apps"],
       "dst": ["svc:apps"],
       "ip": ["tcp:443"],
-    },
-    {
-      "src": ["group:app-deployers", "autogroup:owner"],
-      "dst": ["tag:homelab"],
-      "app": { "mohdfareed.github.io/cap/apps": [{ "deploy": true }] },
     },
     {
       "src": ["group:exit-nodes"],
       "dst": ["autogroup:internet"],
       "ip": ["*"],
+    },
+
+    // Define users with deployment access to the apps service.
+    {
+      "src": ["autogroup:owner"],
+      "dst": ["tag:homelab"],
+      "app": { "mohdfareed.github.io/cap/apps": [{ "github_id": "52881835" }] },
     },
   ],
 
@@ -72,7 +74,6 @@
     "group:files": [],
     "group:media": ["chroe4euqhs@gmail.com"],
     "group:apps": [],
-    "group:app-deployers": [],
   },
 
   // Define device and Service tags and who can assign them.

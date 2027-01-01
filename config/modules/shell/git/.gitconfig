@@ -68,8 +68,15 @@
 [include]
     path = ~/.config/git/config.mc
 
-; Use GitHub CLI for HTTPS on GitHub and Gist.
+; Use HTTPS for GitHub, including existing SSH remotes.
+[url "https://github.com/"]
+    insteadOf = git@github.com:
+    insteadOf = ssh://git@github.com/
+
+; Use the active GitHub CLI login before any system credential manager.
 [credential "https://github.com"]
+    helper =
     helper = !gh auth git-credential
 [credential "https://gist.github.com"]
+    helper =
     helper = !gh auth git-credential
