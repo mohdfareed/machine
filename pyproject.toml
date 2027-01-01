@@ -72,7 +72,7 @@ useLibraryCodeForTypes = true
 testpaths = ["tests"]
 
 [tool.typos.files]
-extend-exclude = ["archive/"]
+extend-exclude = ["archive/", "env.txt"]
 
 [tool.typos.default.extend-words]
 # PowerShell's case-insensitive not-equal operator.
